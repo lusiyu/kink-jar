@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1a0a2e">
+<title>性癖瓶 — 有多喜欢，就涂多满</title>
+<style>
+:root {
+  --bg: #0f0618;
+  --card: #1a1028;
+  --card2: #241838;
+  --border: #3d2a55;
+  --pink: #f472b6;
+  --pink2: #ec4899;
+  --purple: #a78bfa;
+  --purple2: #8b5cf6;
+  --text: #f5eef8;
+  --muted: #a89bb8;
+  --hard: #7f1d1d;
+  --edge: #7c3aed;
+  --overflow: #be185d;
+  --ok: #34d399;
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
+body {
+  background: radial-gradient(ellipse at top, #1e0b3a 0%, #0f0618 55%, #08040f 100%);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+.hidden { display: none !important; }
+
+/* Layout */
+.page { width: min(100% - 24px, 640px); margin: 0 auto; padding: 20px 0 60px; }
+.card {
+  background: rgba(26, 16, 40, .92);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  backdrop-filter: blur(12px);
+}
+.center { text-align: center; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.pink { color: var(--pink); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 14px; padding: 12px 18px;
+  background: #2d1f45; transition: .15s; font-weight: 500;
+}
+.btn:hover:not(:disabled) { background: #3d2a5c; }
+.btn:active:not(:disabled) { transform: scale(.98); }
+.btn.primary {
+  background: linear-gradient(135deg, #ec4899, #a855f7);
+  color: #fff; font-weight: 600;
+}
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn.full { width: 100%; }
+.btn.sm { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+.btn.ghost { background: transparent; border: 1px solid var(--border); }
+
+/* Age / Start */
+#startScreen h1 {
+  font-size: clamp(28px, 8vw, 42px);
+  font-weight: 800;
+  letter-spacing: .02em;
+  background: linear-gradient(135deg, #f9a8d4, #e879f9, #c084fc);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  margin-bottom: 8px;
+}
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0; }
+.tag {
+  font-size: 12px; padding: 4px 10px; border-radius: 999px;
+  background: #2a1a40; color: var(--muted); border: 1px solid var(--border);
+}
+.filter-group { margin: 18px 0 10px; }
+.filter-label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.filter-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+.filter-opts .btn { flex: 1; min-width: 70px; padding: 10px 8px; font-size: 14px; }
+.filter-opts .btn.active {
+  background: linear-gradient(135deg, #ec4899, #a855f7);
+  color: #fff;
+}
+
+/* Steps */
+.steps {
+  display: flex; justify-content: center; gap: 6px; margin: 16px 0 20px; flex-wrap: wrap;
+}
+.step {
+  padding: 6px 12px; border-radius: 999px; font-size: 12px;
+  background: #1e1430; color: var(--muted);
+}
+.step.on { background: linear-gradient(135deg, #ec4899, #a855f7); color: #fff; }
+
+/* Mode tabs */
+.tabs {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px;
+  background: #120a1f; border-radius: 14px; padding: 4px; margin-bottom: 16px;
+}
+.tabs .btn { padding: 9px 6px; font-size: 13px; border-radius: 11px; }
+.tabs .btn.active { background: linear-gradient(135deg, #ec4899, #a855f7); color: #fff; }
+
+/* Quick card */
+.quick-card {
+  background: linear-gradient(160deg, #2a1a40, #1a1028);
+  border: 1px solid var(--border);
+  border-radius: 18px; padding: 28px 18px; text-align: center; margin-bottom: 16px;
+  position: relative;
+}
+.quick-cat {
+  display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 999px;
+  background: #3b1f5c; color: var(--purple); margin-bottom: 12px;
+}
+.quick-name { font-size: 24px; font-weight: 700; margin: 8px 0; min-height: 1.3em; }
+.quick-hint { font-size: 13px; color: var(--muted); min-height: 1.4em; margin-bottom: 6px; }
+.quick-progress { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+.rate-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px;
+}
+.rate-grid .btn { padding: 14px 8px; font-size: 15px; }
+.rate-grid .like { background: linear-gradient(135deg, #ec4899, #a855f7); color: #fff; }
+.rate-grid .mid { background: #2d1f45; }
+.rate-grid .skip { background: #1e1430; border: 1px solid var(--border); }
+.rate-grid .hard { background: #3b1515; color: #fca5a5; }
+
+/* List */
+.search {
+  width: 100%; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid var(--border); background: #120a1f; color: var(--text);
+  outline: none; margin-bottom: 12px;
+}
+.search:focus { border-color: var(--pink); }
+.item-list { display: grid; gap: 8px; max-height: 52vh; overflow-y: auto; }
+.item-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px; border-radius: 12px; background: #120a1f;
+}
+.item-row.sel { background: rgba(236, 72, 153, .15); border: 1px solid rgba(236,72,153,.3); }
+.item-row.hard-no { background: rgba(127, 29, 29, .35); }
+.item-name { font-weight: 500; }
+.item-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* Bottles */
+.bottle-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 10px; margin: 18px 0;
+}
+.bottle-wrap { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.bottle-cap {
+  width: 36px; height: 9px; border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+}
+.bottle {
+  position: relative; width: 54px; height: 100px; margin-top: 2px;
+  border: 2px solid #38bdf8; border-radius: 6px 6px 14px 14px;
+  background: rgba(15, 23, 42, .7); overflow: hidden;
+  touch-action: none; user-select: none;
+}
+.liquid {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(180deg, #f9a8d4, #ec4899);
+  transition: height .07s linear;
+}
+.liquid.edging { background: linear-gradient(180deg, #c4b5fd, #7c3aed); }
+.liquid.overflow { background: linear-gradient(180deg, #f9a8d4, #be185d); }
+.bottle-label {
+  margin-top: 6px; font-size: 11px; text-align: center; line-height: 1.3;
+  overflow-wrap: anywhere; max-width: 100%;
+}
+.bottle-pct { font-size: 11px; color: var(--pink); margin-top: 2px; }
+
+/* Result */
+.result-title {
+  font-size: 26px; font-weight: 800; color: var(--pink);
+  margin: 6px 0 14px;
+}
+.top-list { display: grid; gap: 6px; text-align: left; font-size: 14px; margin-bottom: 8px; }
+.top-row { display: flex; justify-content: space-between; gap: 10px; }
+canvas {
+  display: block; width: 100%; height: auto; border-radius: 14px;
+  background: #1a1028; margin: 12px 0;
+}
+.toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 12px; font-size: 14px;
+}
+.footer {
+  margin-top: 24px; font-size: 11px; color: #6b5a7a; text-align: center; line-height: 1.6;
+}
+
+@media (max-width: 420px) {
+  .page { width: min(100% - 16px, 640px); padding-top: 14px; }
+  .card { padding: 16px; }
+  .bottle { width: 48px; height: 90px; }
+  .rate-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+  <!-- START -->
+  <section id="startScreen" class="card center">
+    <div class="muted small" style="letter-spacing:.15em; margin-bottom:6px">KINK JAR</div>
+    <h1>性癖瓶</h1>
+    <p class="muted" style="margin:8px 0 4px">有多喜欢，就涂多满。</p>
+    <p class="small muted">选出喜欢的项目 → 涂瓶子 → 得到称号图片</p>
+    <div class="tag-row">
+      <span class="tag">无需注册</span>
+      <span class="tag">免费</span>
+      <span class="tag">18岁以上</span>
+      <span class="tag">数据仅存本地</span>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">吸引你的对象</div>
+      <div class="filter-opts" id="attrFilter">
+        <button class="btn" data-v="f">女性</button>
+        <button class="btn" data-v="m">男性</button>
+        <button class="btn active" data-v="both">都可以</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">尺度</div>
+      <div class="filter-opts" id="hotFilter">
+        <button class="btn" data-v="1">温和</button>
+        <button class="btn" data-v="2">普通</button>
+        <button class="btn active" data-v="3">全部</button>
+      </div>
+    </div>
+    <p class="small muted" id="itemCountHint" style="margin:12px 0 16px">全部 882 项</p>
+    <button class="btn primary full" id="btnStart">开始</button>
+    <p class="footer">选了什么、涂了多少，都只留在这台设备里，不会发送到任何地方。<br>仅限 18 岁以上。请在尊重、自愿、安全的前提下使用。</p>
+  </section>
+
+  <!-- APP -->
+  <section id="app" class="hidden">
+    <header class="center" style="margin-bottom:4px">
+      <h2 style="font-size:22px; font-weight:700">性癖瓶</h2>
+      <p class="muted small">记录偏好，不代表必须尝试</p>
+    </header>
+    <nav class="steps" aria-label="进度">
+      <span class="step on" id="s1">1. 选择</span>
+      <span class="step" id="s2">2. 涂瓶子</span>
+      <span class="step" id="s3">3. 结果</span>
+    </nav>
+
+    <!-- STAGE SELECT -->
+    <section id="stageSelect" class="card">
+      <div class="toolbar">
+        <div>已选 <strong class="pink" id="selCount">0</strong> 项</div>
+        <button class="btn sm ghost" id="btnReset">清空</button>
+      </div>
+      <div class="tabs">
+        <button class="btn active" data-mode="quick">快速选</button>
+        <button class="btn" data-mode="list">从列表选</button>
+        <button class="btn" data-mode="rand">随机抽</button>
+      </div>
+
+      <div id="quickMode">
+        <div class="quick-card">
+          <div class="quick-cat" id="qCat">—</div>
+          <div class="quick-name" id="qName">准备中…</div>
+          <div class="quick-hint" id="qHint"></div>
+          <div class="quick-progress"><span id="qIdx">0</span> / <span id="qTotal">0</span> · 剩余未选 <span id="qRemain">0</span></div>
+        </div>
+        <div class="rate-grid">
+          <button class="btn like" data-r="85">♥ 喜欢</button>
+          <button class="btn mid" data-r="45">一般</button>
+          <button class="btn skip" data-r="skip">跳过</button>
+          <button class="btn hard" data-r="-1">雷点</button>
+        </div>
+      </div>
+
+      <div id="listMode" class="hidden">
+        <input class="search" id="searchInput" type="search" placeholder="搜索项目或分类…" autocomplete="off">
+        <div class="item-list" id="itemList"></div>
+      </div>
+
+      <div id="randMode" class="hidden">
+        <div class="quick-card">
+          <div class="quick-cat" id="rCat">随机</div>
+          <div class="quick-name" id="rName">点下面抽一张</div>
+          <div class="quick-hint" id="rHint"></div>
+        </div>
+        <div class="rate-grid">
+          <button class="btn like" data-r="85" data-rand="1">♥ 喜欢</button>
+          <button class="btn mid" data-r="45" data-rand="1">一般</button>
+          <button class="btn skip" data-r="skip" data-rand="1">跳过</button>
+          <button class="btn hard" data-r="-1" data-rand="1">雷点</button>
+        </div>
+        <button class="btn full" id="btnRandNext" style="margin-top:10px">再抽一张</button>
+      </div>
+
+      <div style="margin-top:18px">
+        <button class="btn primary full" id="btnToFill" disabled>下一步：涂瓶子（<span id="btnCnt">0</span>）</button>
+      </div>
+    </section>
+
+    <!-- STAGE FILL -->
+    <section id="stageFill" class="card hidden">
+      <p class="muted small">上下拖动瓶子调整水位。90–96% 为「寸止」，超过 100% 为「溢出」。雷点不会显示。</p>
+      <div class="bottle-grid" id="bottleGrid"></div>
+      <div style="display:grid; gap:10px; margin-top:16px">
+        <button class="btn primary full" id="btnToResult">生成结果</button>
+        <button class="btn full ghost" id="btnBackSelect">返回修改选择</button>
+      </div>
+    </section>
+
+    <!-- STAGE RESULT -->
+    <section id="stageResult" class="hidden">
+      <div class="card center" style="margin-bottom:14px">
+        <div class="muted small">你的称号</div>
+        <div class="result-title" id="titleText">—</div>
+        <div class="top-list" id="topList"></div>
+      </div>
+      <canvas id="canvas" width="400" height="720" aria-label="结果图"></canvas>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px">
+        <button class="btn primary" id="btnDownload">下载图片</button>
+        <button class="btn ghost" id="btnShare">复制分享链接</button>
+      </div>
+      <button class="btn full ghost" id="btnBackFill">返回调整水位</button>
+      <p class="footer">分享链接只包含内置项目编号与水位。分享前请确认你愿意公开这些信息。</p>
+    </section>
+
+    <p class="footer">请尊重彼此边界；任何亲密互动都应建立在成年人之间的明确、自愿同意之上。</p>
+  </section>
+</main>
+
+<script>
+const JAR_DATA = {"cats":{"basic":"基本玩法","edge":"边缘与挑逗","solo":"自慰与玩具","voice":"声音","power":"支配与言语","sense":"感官体验","shy":"羞耻感","bond":"关系与禁忌感","role":"角色扮演","fantasy":"幻想","omega":"特殊设定","wear":"穿搭与配饰","room":"房间与场所","chara":"理想类型","moment":"心动瞬间","body":"身体魅力","after":"事后温存"},"items":[{"id":"basic-001","n":1,"cat":"basic","hot":1,"pair":null,"name":"接吻","hint":""},{"id":"basic-054","n":54,"cat":"basic","hot":1,"pair":null,"name":"吻遍全身","hint":""},{"id":"basic-064","n":64,"cat":"basic","hot":2,"pair":null,"name":"舔颈侧","hint":""},{"id":"basic-068","n":68,"cat":"basic","hot":2,"pair":"ff","name":"女人之间接吻","hint":""},{"id":"basic-052","n":52,"cat":"basic","hot":2,"pair":null,"name":"同时高潮","hint":""},{"id":"basic-074","n":74,"cat":"basic","hot":2,"pair":"mm","name":"男人之间接吻","hint":""},{"id":"basic-072","n":72,"cat":"basic","hot":2,"pair":"ff","name":"胸贴胸摩擦","hint":"女性之间用胸部互相磨蹭"},{"id":"basic-059","n":59,"cat":"basic","hot":2,"pair":null,"name":"不插入的亲热","hint":"不进入，只让身体亲密接触"},{"id":"basic-020","n":20,"cat":"basic","hot":2,"pair":null,"name":"侧卧后入","hint":"侧躺着从后方贴合的姿势"},{"id":"basic-004","n":4,"cat":"basic","hot":2,"pair":null,"name":"玩弄乳头","hint":""},{"id":"basic-024","n":24,"cat":"basic","hot":2,"pair":null,"name":"面对面坐姿","hint":"坐着面对面相拥插入"},{"id":"basic-017","n":17,"cat":"basic","hot":2,"pair":null,"name":"传教士式","hint":""},{"id":"basic-003","n":3,"cat":"basic","hot":2,"pair":null,"name":"全身爱抚","hint":"用手和手指慢慢抚摸全身"},{"id":"basic-061","n":61,"cat":"basic","hot":2,"pair":null,"name":"揉胸","hint":""},{"id":"basic-002","n":2,"cat":"basic","hot":2,"pair":null,"name":"舌吻","hint":"舌头相互缠绕的吻"},{"id":"basic-063","n":63,"cat":"basic","hot":2,"pair":null,"name":"牵手做爱","hint":""},{"id":"basic-049","n":49,"cat":"basic","hot":2,"pair":null,"name":"爽到眼泪汪汪","hint":""},{"id":"basic-005","n":5,"cat":"basic","hot":2,"pair":null,"name":"揉屁股","hint":""},{"id":"basic-044","n":44,"cat":"basic","hot":2,"pair":null,"name":"早上醒来做爱","hint":""},{"id":"basic-018","n":18,"cat":"basic","hot":2,"pair":null,"name":"骑乘位","hint":"跨坐在对方身上活动的姿势"},{"id":"basic-065","n":65,"cat":"basic","hot":2,"pair":null,"name":"舔乳头","hint":""},{"id":"basic-046","n":46,"cat":"basic","hot":2,"pair":null,"name":"文字性爱","hint":"只靠文字聊天进行性爱"},{"id":"basic-035","n":35,"cat":"basic","hot":2,"pair":null,"name":"慢性爱","hint":"花时间慢慢享受结合"},{"id":"basic-060","n":60,"cat":"basic","hot":2,"pair":null,"name":"甜蜜性爱","hint":"一边说情话一边做"},{"id":"basic-077","n":77,"cat":"basic","hot":3,"pair":"mm","name":"互攻前列腺","hint":""},{"id":"basic-026","n":26,"cat":"basic","hot":3,"pair":null,"name":"趴姿后入","hint":"从后面贴上趴着的对方"},{"id":"basic-066","n":66,"cat":"basic","hot":3,"pair":null,"name":"玩弄阴蒂","hint":""},{"id":"basic-028","n":28,"cat":"basic","hot":3,"pair":null,"name":"翻腿抬臀","hint":"仰卧抬起臀部，双腿翻向头部"},{"id":"basic-025","n":25,"cat":"basic","hot":3,"pair":null,"name":"背对坐姿","hint":"背对着坐在对方身上"},{"id":"basic-053","n":53,"cat":"basic","hot":3,"pair":null,"name":"一晚做好几次","hint":""},{"id":"basic-010","n":10,"cat":"basic","hot":3,"pair":null,"name":"吞精","hint":"吞下射进嘴里的精液"},{"id":"basic-058","n":58,"cat":"basic","hot":3,"pair":null,"name":"事后舔净","hint":"结束后用嘴清理干净"},{"id":"basic-014","n":14,"cat":"basic","hot":3,"pair":null,"name":"乳交","hint":"用乳沟夹住阴茎"},{"id":"basic-062","n":62,"cat":"basic","hot":3,"pair":null,"name":"主动摆腰","hint":""},{"id":"basic-036","n":36,"cat":"basic","hot":3,"pair":null,"name":"无套做爱","hint":"双方商量好后，不戴套做"},{"id":"basic-038","n":38,"cat":"basic","hot":3,"pair":null,"name":"颜射","hint":"射在对方脸上或被射在脸上"},{"id":"basic-047","n":47,"cat":"basic","hot":3,"pair":null,"name":"榨精","hint":"让对方一次次射出精液"},{"id":"basic-029","n":29,"cat":"basic","hot":3,"pair":null,"name":"屈腿深插","hint":"传教士式中把腿收向胸前，方便深入"},{"id":"basic-055","n":55,"cat":"basic","hot":3,"pair":null,"name":"G点刺激","hint":"阴道口附近，靠腹部一侧的敏感点"},{"id":"basic-056","n":56,"cat":"basic","hot":3,"pair":null,"name":"舔睾丸","hint":""},{"id":"basic-027","n":27,"cat":"basic","hot":3,"pair":null,"name":"交叉腿体位","hint":"双腿交叉，深入结合的姿势"},{"id":"basic-019","n":19,"cat":"basic","hot":3,"pair":null,"name":"后入式","hint":""},{"id":"basic-067","n":67,"cat":"basic","hot":3,"pair":"ff","name":"磨豆腐","hint":"女性之间贴合性器互相摩擦"},{"id":"basic-069","n":69,"cat":"basic","hot":3,"pair":"ff","name":"女女六九式","hint":"女性之间同时为彼此口交"},{"id":"basic-070","n":70,"cat":"basic","hot":3,"pair":"ff","name":"互相舔阴","hint":""},{"id":"basic-023","n":23,"cat":"basic","hot":3,"pair":null,"name":"激烈抽插","hint":""},{"id":"basic-015","n":15,"cat":"basic","hot":3,"pair":null,"name":"足交","hint":"用脚底或脚趾刺激阴茎"},{"id":"basic-041","n":41,"cat":"basic","hot":3,"pair":null,"name":"连续高潮","hint":"几乎不停歇地反复高潮"},{"id":"basic-048","n":48,"cat":"basic","hot":3,"pair":null,"name":"双穴同攻","hint":"同时刺激前后两穴"},{"id":"basic-013","n":13,"cat":"basic","hot":3,"pair":null,"name":"六九式","hint":"同时用嘴爱抚彼此的性器"},{"id":"basic-031","n":31,"cat":"basic","hot":3,"pair":null,"name":"前列腺高潮","hint":"刺激肛门深处的前列腺达到高潮"},{"id":"basic-022","n":22,"cat":"basic","hot":3,"pair":null,"name":"站立抱入","hint":"抱起对方，站着插入"},{"id":"basic-075","n":75,"cat":"basic","hot":3,"pair":"mm","name":"男男六九式","hint":""},{"id":"basic-042","n":42,"cat":"basic","hot":3,"pair":null,"name":"只靠乳头高潮","hint":"只靠乳头刺激达到高潮"},{"id":"basic-006","n":6,"cat":"basic","hot":3,"pair":null,"name":"手交","hint":"用手刺激阴茎"},{"id":"basic-033","n":33,"cat":"basic","hot":3,"pair":null,"name":"被顶到深处","hint":""},{"id":"basic-011","n":11,"cat":"basic","hot":3,"pair":null,"name":"舔阴","hint":"用舌头爱抚女性生殖器"},{"id":"basic-043","n":43,"cat":"basic","hot":3,"pair":null,"name":"干性高潮","hint":"达到高潮但不射精"},{"id":"basic-040","n":40,"cat":"basic","hot":3,"pair":null,"name":"潮吹","hint":""},{"id":"basic-037","n":37,"cat":"basic","hot":3,"pair":null,"name":"内射","hint":""},{"id":"basic-039","n":39,"cat":"basic","hot":3,"pair":null,"name":"射满身体","hint":"把精液射在对方身上或被射在身上"},{"id":"basic-050","n":50,"cat":"basic","hot":3,"pair":null,"name":"做到腿软","hint":""},{"id":"basic-007","n":7,"cat":"basic","hot":3,"pair":null,"name":"指交","hint":"用手指爱抚阴道内部"},{"id":"basic-012","n":12,"cat":"basic","hot":3,"pair":null,"name":"舔肛","hint":""},{"id":"basic-030","n":30,"cat":"basic","hot":3,"pair":null,"name":"肛交","hint":""},{"id":"basic-032","n":32,"cat":"basic","hot":3,"pair":null,"name":"龟头集中刺激","hint":"集中挑逗敏感的龟头"},{"id":"basic-045","n":45,"cat":"basic","hot":3,"pair":null,"name":"对镜做爱","hint":""},{"id":"basic-009","n":9,"cat":"basic","hot":3,"pair":null,"name":"口内射精","hint":"射在对方嘴里或被射在嘴里"},{"id":"basic-078","n":78,"cat":"basic","hot":3,"pair":"mm","name":"互撸","hint":"男性之间用手套弄彼此的阴茎"},{"id":"basic-021","n":21,"cat":"basic","hot":3,"pair":null,"name":"站立后入","hint":"站着从后面插入"},{"id":"basic-034","n":34,"cat":"basic","hot":3,"pair":null,"name":"宫颈刺激","hint":"轻柔刺激阴道最深处"},{"id":"basic-071","n":71,"cat":"basic","hot":3,"pair":"ff","name":"女女互相指交","hint":"女性之间用手指进入彼此体内"},{"id":"basic-008","n":8,"cat":"basic","hot":3,"pair":null,"name":"口交","hint":"用嘴爱抚阴茎"},{"id":"basic-057","n":57,"cat":"basic","hot":3,"pair":null,"name":"全身舔吻","hint":"用嘴唇和舌头爱抚全身"},{"id":"basic-016","n":16,"cat":"basic","hot":3,"pair":null,"name":"素股","hint":"不插入，用胯部或大腿夹着摩擦"},{"id":"basic-076","n":76,"cat":"basic","hot":3,"pair":"mm","name":"互相口交","hint":"男性之间相互含弄阴茎"},{"id":"basic-051","n":51,"cat":"basic","hot":3,"pair":null,"name":"穿着衣服做","hint":"不脱衣服就插入"},{"id":"basic-073","n":73,"cat":"basic","hot":3,"pair":"mm","name":"磨枪","hint":"男性之间用阴茎互相摩擦"},{"id":"edge-024","n":102,"cat":"edge","hot":1,"pair":null,"name":"只用吻撩拨","hint":""},{"id":"edge-051","n":129,"cat":"edge","hot":1,"pair":null,"name":"边缘控制游戏","hint":"把临近高潮时停下来当作游戏玩"},{"id":"edge-023","n":101,"cat":"edge","hot":2,"pair":null,"name":"隔衣挑逗","hint":""},{"id":"edge-014","n":92,"cat":"edge","hot":2,"pair":null,"name":"一句可以去了","hint":""},{"id":"edge-049","n":127,"cat":"edge","hot":2,"pair":null,"name":"被命令等着","hint":"像听到口令的狗一样，获准前乖乖等着"},{"id":"edge-004","n":82,"cat":"edge","hot":2,"pair":null,"name":"互相撩拨","hint":""},{"id":"edge-011","n":89,"cat":"edge","hot":2,"pair":null,"name":"边缘控制暗号","hint":"事先约好想让对方停下时说的话"},{"id":"edge-042","n":120,"cat":"edge","hot":2,"pair":null,"name":"自慰边缘控制","hint":"独自反复在快高潮时停下来"},{"id":"edge-009","n":87,"cat":"edge","hot":2,"pair":null,"name":"禁欲戒撸","hint":"按约定的天数忍住不自慰"},{"id":"edge-036","n":114,"cat":"edge","hot":2,"pair":null,"name":"慢慢扭腰","hint":""},{"id":"edge-003","n":81,"cat":"edge","hot":2,"pair":null,"name":"挑逗式前戏","hint":"长时间若即若离地撩拨，似碰非碰"},{"id":"edge-039","n":117,"cat":"edge","hot":2,"pair":null,"name":"吻到欲求不满","hint":""},{"id":"edge-034","n":112,"cat":"edge","hot":2,"pair":null,"name":"定时边缘控制","hint":"设好时间，铃响就停止"},{"id":"edge-022","n":100,"cat":"edge","hot":2,"pair":null,"name":"抚摸大腿内侧挑逗","hint":""},{"id":"edge-030","n":108,"cat":"edge","hot":2,"pair":null,"name":"控到快哭出来","hint":""},{"id":"edge-026","n":104,"cat":"edge","hot":2,"pair":null,"name":"主动求欢","hint":""},{"id":"edge-048","n":126,"cat":"edge","hot":2,"pair":null,"name":"反复差一点就到","hint":""},{"id":"edge-001","n":79,"cat":"edge","hot":2,"pair":null,"name":"边缘控制","hint":"在高潮前一刻停止刺激"},{"id":"edge-027","n":105,"cat":"edge","hot":2,"pair":null,"name":"看快高潮的表情","hint":""},{"id":"edge-033","n":111,"cat":"edge","hot":2,"pair":null,"name":"预告后让人等","hint":"白天就说好晚上要做，让对方期待"},{"id":"edge-025","n":103,"cat":"edge","hot":2,"pair":null,"name":"让对方开口求","hint":"等对方说想要了才给"},{"id":"edge-021","n":99,"cat":"edge","hot":2,"pair":null,"name":"只撩拨乳头","hint":""},{"id":"edge-050","n":128,"cat":"edge","hot":2,"pair":null,"name":"约好解禁日","hint":"两人一起定下结束戒撸的日子"},{"id":"edge-032","n":110,"cat":"edge","hot":2,"pair":null,"name":"撩拨一整天","hint":""},{"id":"edge-041","n":119,"cat":"edge","hot":2,"pair":null,"name":"数被控了几次","hint":""},{"id":"edge-043","n":121,"cat":"edge","hot":3,"pair":null,"name":"控制对方高潮","hint":""},{"id":"edge-005","n":83,"cat":"edge","hot":3,"pair":null,"name":"高潮后继续被弄","hint":"高潮后仍被持续刺激"},{"id":"edge-008","n":86,"cat":"edge","hot":3,"pair":null,"name":"射精管理","hint":"由对方掌控射精的时机"},{"id":"edge-015","n":93,"cat":"edge","hot":3,"pair":null,"name":"倒数到高潮","hint":"听对方倒数，数到零时高潮"},{"id":"edge-047","n":125,"cat":"edge","hot":3,"pair":null,"name":"只撩拨龟头","hint":""},{"id":"edge-031","n":109,"cat":"edge","hot":3,"pair":null,"name":"毁灭高潮","hint":"射出的瞬间停止刺激，让快感落空"},{"id":"edge-020","n":98,"cat":"edge","hot":3,"pair":null,"name":"舔阴边缘控制","hint":""},{"id":"edge-012","n":90,"cat":"edge","hot":3,"pair":null,"name":"快高潮时被停下","hint":""},{"id":"edge-018","n":96,"cat":"edge","hot":3,"pair":null,"name":"口交边缘控制","hint":""},{"id":"edge-029","n":107,"cat":"edge","hot":3,"pair":null,"name":"控到浑身发抖","hint":""},{"id":"edge-007","n":85,"cat":"edge","hot":3,"pair":null,"name":"只蹭不进","hint":""},{"id":"edge-044","n":122,"cat":"edge","hot":3,"pair":null,"name":"被边缘控制","hint":""},{"id":"edge-038","n":116,"cat":"edge","hot":3,"pair":null,"name":"直到说受不了了","hint":""},{"id":"edge-002","n":80,"cat":"edge","hot":3,"pair":null,"name":"高潮控制","hint":"由对方决定能不能高潮"},{"id":"edge-017","n":95,"cat":"edge","hot":3,"pair":null,"name":"只进前端","hint":"只插入前端，不再深入"},{"id":"edge-046","n":124,"cat":"edge","hot":3,"pair":"mm","name":"男男边缘控制","hint":""},{"id":"edge-019","n":97,"cat":"edge","hot":3,"pair":null,"name":"指交边缘控制","hint":""},{"id":"edge-037","n":115,"cat":"edge","hot":3,"pair":null,"name":"快拔出时停住","hint":""},{"id":"edge-035","n":113,"cat":"edge","hot":3,"pair":null,"name":"润滑液挑逗","hint":""},{"id":"edge-028","n":106,"cat":"edge","hot":3,"pair":null,"name":"前列腺液","hint":"被撩拨时从前端流出的透明液体"},{"id":"edge-013","n":91,"cat":"edge","hot":3,"pair":null,"name":"获准才能高潮","hint":""},{"id":"edge-010","n":88,"cat":"edge","hot":3,"pair":null,"name":"反复卡在高潮前","hint":""},{"id":"edge-016","n":94,"cat":"edge","hot":3,"pair":null,"name":"慢慢撸着吊胃口","hint":""},{"id":"edge-040","n":118,"cat":"edge","hot":3,"pair":null,"name":"忍够再释放","hint":"反复忍住，最后把积攒的一次释放"},{"id":"edge-045","n":123,"cat":"edge","hot":3,"pair":"ff","name":"女女边缘控制","hint":""},{"id":"edge-006","n":84,"cat":"edge","hot":3,"pair":null,"name":"插着不动","hint":"插入后保持静止"},{"id":"solo-038","n":167,"cat":"solo","hot":1,"pair":null,"name":"一起挑玩具","hint":""},{"id":"solo-004","n":133,"cat":"solo","hot":2,"pair":null,"name":"蹭桌角","hint":"把胯下抵在桌子等物体的边角"},{"id":"solo-047","n":176,"cat":"solo","hot":2,"pair":null,"name":"手机遥控玩具","hint":"对方可以用手机调节刺激强度"},{"id":"solo-009","n":138,"cat":"solo","hot":2,"pair":null,"name":"花洒自慰","hint":"用花洒水流冲击敏感处"},{"id":"solo-045","n":174,"cat":"solo","hot":2,"pair":null,"name":"长时间自慰","hint":""},{"id":"solo-052","n":181,"cat":"solo","hot":2,"pair":null,"name":"自慰引导音声","hint":"跟着声音指示自慰的音频作品"},{"id":"solo-025","n":154,"cat":"solo","hot":2,"pair":null,"name":"乳头玩具","hint":""},{"id":"solo-023","n":152,"cat":"solo","hot":2,"pair":null,"name":"润滑液","hint":""},{"id":"solo-040","n":169,"cat":"solo","hot":2,"pair":null,"name":"乳头自慰","hint":"只玩弄乳头的自慰方式"},{"id":"solo-033","n":162,"cat":"solo","hot":2,"pair":null,"name":"通话时自慰","hint":""},{"id":"solo-006","n":135,"cat":"solo","hot":2,"pair":null,"name":"蹭枕头","hint":"夹住或摩擦枕头自慰"},{"id":"solo-005","n":134,"cat":"solo","hot":2,"pair":null,"name":"蹭被子","hint":"摩擦卷起来的被子"},{"id":"solo-008","n":137,"cat":"solo","hot":2,"pair":null,"name":"泡澡时自慰","hint":""},{"id":"solo-044","n":173,"cat":"solo","hot":2,"pair":null,"name":"睡前自慰","hint":""},{"id":"solo-003","n":132,"cat":"solo","hot":2,"pair":null,"name":"蹭物自慰","hint":"用胯下摩擦物体自慰"},{"id":"solo-034","n":163,"cat":"solo","hot":2,"pair":null,"name":"靠幻想高潮","hint":"不碰身体，光靠想象达到高潮"},{"id":"solo-001","n":130,"cat":"solo","hot":2,"pair":null,"name":"自慰","hint":""},{"id":"solo-046","n":175,"cat":"solo","hot":2,"pair":null,"name":"温感润滑液","hint":"涂上后会温热的润滑液"},{"id":"solo-007","n":136,"cat":"solo","hot":2,"pair":null,"name":"趴地自慰","hint":"趴着摩擦地面"},{"id":"solo-035","n":164,"cat":"solo","hot":3,"pair":null,"name":"不用手也能高潮","hint":""},{"id":"solo-048","n":177,"cat":"solo","hot":3,"pair":null,"name":"大号假阳具","hint":""},{"id":"solo-031","n":160,"cat":"solo","hot":3,"pair":null,"name":"被玩具挑逗","hint":""},{"id":"solo-017","n":146,"cat":"solo","hot":3,"pair":null,"name":"穿戴式假阳具","hint":"固定在腰间使用的假阳具"},{"id":"solo-032","n":161,"cat":"solo","hot":3,"pair":null,"name":"用玩具挑逗对方","hint":""},{"id":"solo-036","n":165,"cat":"solo","hot":3,"pair":null,"name":"吸盘假阳具","hint":"能吸在地面或墙上使用的假阳具"},{"id":"solo-041","n":170,"cat":"solo","hot":3,"pair":null,"name":"被按摩棒刺激","hint":""},{"id":"solo-019","n":148,"cat":"solo","hot":3,"pair":null,"name":"肛塞","hint":"留在肛门内的塞状玩具"},{"id":"solo-030","n":159,"cat":"solo","hot":3,"pair":null,"name":"当着对方用玩具","hint":""},{"id":"solo-020","n":149,"cat":"solo","hot":3,"pair":null,"name":"尾巴肛塞","hint":"带有动物尾巴的肛塞"},{"id":"solo-014","n":143,"cat":"solo","hot":3,"pair":null,"name":"抽插机器","hint":"能自动抽插的机器"},{"id":"solo-021","n":150,"cat":"solo","hot":3,"pair":null,"name":"飞机杯","hint":"供男性使用的筒状自慰玩具"},{"id":"solo-018","n":147,"cat":"solo","hot":3,"pair":"ff","name":"双头假阳具","hint":"两端都可插入，供两人同时使用"},{"id":"solo-043","n":172,"cat":"solo","hot":3,"pair":null,"name":"玩具双点刺激","hint":"同时刺激两处敏感部位"},{"id":"solo-015","n":144,"cat":"solo","hot":3,"pair":null,"name":"假阳具","hint":"做成阴茎形状的玩具"},{"id":"solo-016","n":145,"cat":"solo","hot":3,"pair":null,"name":"吸吮式玩具","hint":"模拟吸吮来刺激阴蒂的器具"},{"id":"solo-029","n":158,"cat":"solo","hot":3,"pair":null,"name":"被对方看着自慰","hint":"只让对方看着自己弄"},{"id":"solo-027","n":156,"cat":"solo","hot":3,"pair":null,"name":"勃起环","hint":"戴在阴茎根部，帮助维持硬度"},{"id":"solo-051","n":180,"cat":"solo","hot":3,"pair":null,"name":"被女人用假阳具干","hint":"男性接受女性用穿戴式假阳具进入"},{"id":"solo-002","n":131,"cat":"solo","hot":3,"pair":null,"name":"互看自慰","hint":"面对面，各自弄给对方看"},{"id":"solo-022","n":151,"cat":"solo","hot":3,"pair":null,"name":"电动飞机杯","hint":""},{"id":"solo-013","n":142,"cat":"solo","hot":3,"pair":null,"name":"遥控跳蛋","hint":"由对方掌控开关"},{"id":"solo-012","n":141,"cat":"solo","hot":3,"pair":null,"name":"跳蛋","hint":"小巧的蛋形震动玩具"},{"id":"solo-049","n":178,"cat":"solo","hot":3,"pair":null,"name":"让对方用杯帮撸","hint":""},{"id":"solo-024","n":153,"cat":"solo","hot":3,"pair":null,"name":"前列腺按摩器","hint":"用于刺激前列腺的器具"},{"id":"solo-010","n":139,"cat":"solo","hot":3,"pair":null,"name":"按摩棒","hint":"原本用于按摩肩颈的强振动器"},{"id":"solo-039","n":168,"cat":"solo","hot":3,"pair":null,"name":"独自开发后庭","hint":"慢慢花时间，让自己逐渐适应"},{"id":"solo-037","n":166,"cat":"solo","hot":3,"pair":null,"name":"阴蒂震动器","hint":""},{"id":"solo-042","n":171,"cat":"solo","hot":3,"pair":null,"name":"一直含着跳蛋","hint":"待在房间时，把跳蛋一直留在体内"},{"id":"solo-050","n":179,"cat":"solo","hot":3,"pair":"ff","name":"戴假阳具做攻","hint":"女性之间戴上假阳具进入对方"},{"id":"solo-028","n":157,"cat":"solo","hot":3,"pair":null,"name":"后庭拉珠","hint":"由多个圆珠串成的肛用玩具"},{"id":"solo-026","n":155,"cat":"solo","hot":3,"pair":null,"name":"龟头玩具","hint":""},{"id":"solo-011","n":140,"cat":"solo","hot":3,"pair":null,"name":"震动棒","hint":"放入体内震动的玩具"},{"id":"voice-024","n":205,"cat":"voice","hot":1,"pair":null,"name":"用亲昵语气撒娇","hint":""},{"id":"voice-026","n":207,"cat":"voice","hot":1,"pair":null,"name":"让对方说喜欢","hint":""},{"id":"voice-039","n":220,"cat":"voice","hot":1,"pair":null,"name":"直呼名字","hint":""},{"id":"voice-008","n":189,"cat":"voice","hot":1,"pair":null,"name":"听耳边情话","hint":""},{"id":"voice-018","n":199,"cat":"voice","hot":1,"pair":null,"name":"悄悄话的声音","hint":""},{"id":"voice-038","n":219,"cat":"voice","hot":1,"pair":null,"name":"声控","hint":"光是声音本身就让人心动"},{"id":"voice-005","n":186,"cat":"voice","hot":1,"pair":null,"name":"颅内酥麻音","hint":"耳边的细微声音和低语让人酥麻"},{"id":"voice-025","n":206,"cat":"voice","hot":2,"pair":null,"name":"用方言做爱","hint":""},{"id":"voice-006","n":187,"cat":"voice","hot":2,"pair":null,"name":"耳朵调情","hint":"舔耳朵、说悄悄话来挑逗"},{"id":"voice-014","n":195,"cat":"voice","hot":2,"pair":null,"name":"高潮时喊名字","hint":""},{"id":"voice-028","n":209,"cat":"voice","hot":2,"pair":null,"name":"说羞耻台词","hint":"故意说出让自己难为情的话"},{"id":"voice-033","n":214,"cat":"voice","hot":2,"pair":null,"name":"被夸声音好听","hint":""},{"id":"voice-012","n":193,"cat":"voice","hot":2,"pair":null,"name":"呻吟声","hint":""},{"id":"voice-022","n":203,"cat":"voice","hot":2,"pair":null,"name":"床的吱呀声","hint":""},{"id":"voice-031","n":212,"cat":"voice","hot":2,"pair":null,"name":"呻吟给对方听","hint":""},{"id":"voice-013","n":194,"cat":"voice","hot":2,"pair":null,"name":"憋着不叫的样子","hint":""},{"id":"voice-001","n":182,"cat":"voice","hot":2,"pair":null,"name":"被声音勾引","hint":""},{"id":"voice-002","n":183,"cat":"voice","hot":2,"pair":null,"name":"耳边轻声引导","hint":"听着耳边的低语，跟随下一步指示"},{"id":"voice-040","n":221,"cat":"voice","hot":2,"pair":null,"name":"被低声命令","hint":""},{"id":"voice-020","n":201,"cat":"voice","hot":2,"pair":null,"name":"亲吻声","hint":""},{"id":"voice-010","n":191,"cat":"voice","hot":2,"pair":null,"name":"被数着数挑逗","hint":"一边被刺激，一边听对方数到约定的数字"},{"id":"voice-003","n":184,"cat":"voice","hot":2,"pair":null,"name":"电话性爱","hint":"通电话时只用声音做爱"},{"id":"voice-023","n":204,"cat":"voice","hot":2,"pair":null,"name":"被用敬语挑逗","hint":""},{"id":"voice-017","n":198,"cat":"voice","hot":2,"pair":null,"name":"成人音声","hint":"只用声音呈现的色情作品"},{"id":"voice-027","n":208,"cat":"voice","hot":2,"pair":null,"name":"求欢的声音","hint":""},{"id":"voice-004","n":185,"cat":"voice","hot":2,"pair":null,"name":"被水声撩弄","hint":"故意让人听湿润的声音，惹得人害羞"},{"id":"voice-036","n":217,"cat":"voice","hot":2,"pair":null,"name":"忍不住溢出的声音","hint":""},{"id":"voice-011","n":192,"cat":"voice","hot":2,"pair":null,"name":"高潮报告","hint":"先说我要去了，再达到高潮"},{"id":"voice-016","n":197,"cat":"voice","hot":3,"pair":null,"name":"描述对方的反应","hint":""},{"id":"voice-034","n":215,"cat":"voice","hot":3,"pair":null,"name":"耳边低语倒数","hint":"听耳边倒数，到零才获准释放"},{"id":"voice-030","n":211,"cat":"voice","hot":3,"pair":null,"name":"听声音就高潮","hint":""},{"id":"voice-037","n":218,"cat":"voice","hot":3,"pair":null,"name":"淫语","hint":"故意直白地说出性器或性行为"},{"id":"voice-007","n":188,"cat":"voice","hot":3,"pair":null,"name":"荤话调情","hint":"故意说些色情的话助兴"},{"id":"voice-009","n":190,"cat":"voice","hot":3,"pair":null,"name":"自慰指令","hint":"按声音的指示活动双手"},{"id":"voice-032","n":213,"cat":"voice","hot":3,"pair":null,"name":"失神的叫声","hint":"像理智散去一样含混失控的声音"},{"id":"voice-029","n":210,"cat":"voice","hot":3,"pair":null,"name":"边低语边插入","hint":""},{"id":"voice-019","n":200,"cat":"voice","hot":3,"pair":null,"name":"湿润水声","hint":"接吻或插入时黏腻的水声"},{"id":"voice-015","n":196,"cat":"voice","hot":3,"pair":null,"name":"听对方描述反应","hint":"听对方说出自己此刻的身体反应"},{"id":"voice-035","n":216,"cat":"voice","hot":3,"pair":null,"name":"电话里被控高潮","hint":""},{"id":"voice-021","n":202,"cat":"voice","hot":3,"pair":null,"name":"肌肤碰撞声","hint":""},{"id":"power-068","n":289,"cat":"power","hot":2,"pair":null,"name":"恭敬地服侍","hint":""},{"id":"power-041","n":262,"cat":"power","hot":2,"pair":null,"name":"盯着眼睛下令","hint":""},{"id":"power-009","n":230,"cat":"power","hot":2,"pair":null,"name":"主人与宠物","hint":""},{"id":"power-038","n":259,"cat":"power","hot":2,"pair":null,"name":"让对方跪下","hint":""},{"id":"power-051","n":272,"cat":"power","hot":2,"pair":null,"name":"当一天宠物","hint":""},{"id":"power-015","n":236,"cat":"power","hot":2,"pair":null,"name":"每日任务","hint":"完成对方布置的色情小任务"},{"id":"power-003","n":224,"cat":"power","hot":2,"pair":null,"name":"喜欢被支配","hint":"偏服从，想任由对方摆布"},{"id":"power-062","n":283,"cat":"power","hot":2,"pair":null,"name":"想被拥有","hint":""},{"id":"power-050","n":271,"cat":"power","hot":2,"pair":null,"name":"奖励近在眼前","hint":"奖励就在眼前，却被要求继续等"},{"id":"power-020","n":241,"cat":"power","hot":2,"pair":null,"name":"房间里追逐","hint":"逃跑、被抓到，然后就开始亲热"},{"id":"power-053","n":274,"cat":"power","hot":2,"pair":null,"name":"被骑在身上","hint":""},{"id":"power-070","n":291,"cat":"power","hot":2,"pair":null,"name":"让人看着眼睛回答","hint":""},{"id":"power-037","n":258,"cat":"power","hot":2,"pair":null,"name":"固定姿势","hint":"命令对方保持指定姿势不动"},{"id":"power-019","n":240,"cat":"power","hot":2,"pair":null,"name":"主从都可以","hint":"既能支配，也能服从"},{"id":"power-017","n":238,"cat":"power","hot":2,"pair":null,"name":"不许出声","hint":""},{"id":"power-002","n":223,"cat":"power","hot":2,"pair":null,"name":"喜欢支配","hint":"偏主导，享受让对方沉浸在快感中"},{"id":"power-060","n":281,"cat":"power","hot":2,"pair":null,"name":"写着命令的纸条","hint":""},{"id":"power-064","n":285,"cat":"power","hot":2,"pair":null,"name":"被独占","hint":""},{"id":"power-022","n":243,"cat":"power","hot":2,"pair":null,"name":"安全词","hint":"约好的停止口令，一说就必须停下"},{"id":"power-057","n":278,"cat":"power","hot":2,"pair":null,"name":"亲吻靴子","hint":""},{"id":"power-026","n":247,"cat":"power","hot":2,"pair":null,"name":"束缚","hint":"限制手脚，让人无法自由活动"},{"id":"power-069","n":290,"cat":"power","hot":2,"pair":null,"name":"凡事先求许可","hint":"无论做什么，都先征得对方允许"},{"id":"power-004","n":225,"cat":"power","hot":2,"pair":null,"name":"爱顶嘴的抖M","hint":"故意不听话，好让对方多管管自己"},{"id":"power-025","n":246,"cat":"power","hot":2,"pair":null,"name":"被轻视","hint":""},{"id":"power-021","n":242,"cat":"power","hot":2,"pair":null,"name":"任人摆布","hint":""},{"id":"power-034","n":255,"cat":"power","hot":2,"pair":null,"name":"不准用手","hint":""},{"id":"power-030","n":251,"cat":"power","hot":2,"pair":null,"name":"手铐","hint":""},{"id":"power-040","n":261,"cat":"power","hot":2,"pair":null,"name":"摆羞耻姿势等候","hint":""},{"id":"power-067","n":288,"cat":"power","hot":2,"pair":null,"name":"女王","hint":""},{"id":"power-052","n":273,"cat":"power","hot":2,"pair":null,"name":"跪在对方脚边","hint":""},{"id":"power-011","n":232,"cat":"power","hot":2,"pair":null,"name":"服侍取悦","hint":"全心让对方舒服"},{"id":"power-007","n":228,"cat":"power","hot":2,"pair":null,"name":"主从关系","hint":"一方支配，另一方服从的关系"},{"id":"power-014","n":235,"cat":"power","hot":2,"pair":null,"name":"主从契约","hint":"事先约定可以做什么、不能做什么"},{"id":"power-010","n":231,"cat":"power","hot":2,"pair":null,"name":"服从命令","hint":""},{"id":"power-012","n":233,"cat":"power","hot":2,"pair":null,"name":"冷淡的命令","hint":""},{"id":"power-066","n":287,"cat":"power","hot":2,"pair":null,"name":"羞耻惩罚","hint":""},{"id":"power-032","n":253,"cat":"power","hot":2,"pair":null,"name":"项圈配牵引绳","hint":""},{"id":"power-006","n":227,"cat":"power","hot":2,"pair":null,"name":"隐藏的抖M","hint":""},{"id":"power-008","n":229,"cat":"power","hot":2,"pair":null,"name":"叫主人","hint":""},{"id":"power-049","n":270,"cat":"power","hot":2,"pair":null,"name":"听令脱衣","hint":""},{"id":"power-005","n":226,"cat":"power","hot":2,"pair":null,"name":"臣服于强者","hint":""},{"id":"power-018","n":239,"cat":"power","hot":2,"pair":null,"name":"故意破坏规矩","hint":"为了被惩罚而故意违背约定"},{"id":"power-031","n":252,"cat":"power","hot":2,"pair":null,"name":"项圈","hint":""},{"id":"power-013","n":234,"cat":"power","hot":2,"pair":null,"name":"奖励与惩罚","hint":""},{"id":"power-024","n":245,"cat":"power","hot":3,"pair":null,"name":"言语调教","hint":"用羞耻的话挑起欲望"},{"id":"power-001","n":222,"cat":"power","hot":3,"pair":null,"name":"调教","hint":"慢慢训练身体，让反应更合对方心意"},{"id":"power-056","n":277,"cat":"power","hot":3,"pair":null,"name":"舔脚","hint":""},{"id":"power-045","n":266,"cat":"power","hot":3,"pair":null,"name":"把手腕按住","hint":""},{"id":"power-035","n":256,"cat":"power","hot":3,"pair":null,"name":"贞操带","hint":"带锁的内衣，让人不能随意触碰性器"},{"id":"power-054","n":275,"cat":"power","hot":3,"pair":null,"name":"骑脸","hint":"跨坐在对方脸上，或被这样对待"},{"id":"power-061","n":282,"cat":"power","hot":3,"pair":null,"name":"全包头套","hint":"包住整个头部的面罩"},{"id":"power-023","n":244,"cat":"power","hot":3,"pair":null,"name":"用粗俗的话挑逗","hint":""},{"id":"power-047","n":268,"cat":"power","hot":3,"pair":null,"name":"直到脑子一片空白","hint":""},{"id":"power-033","n":254,"cat":"power","hot":3,"pair":null,"name":"口球","hint":"带有球体、含在嘴里的口部束具"},{"id":"power-055","n":276,"cat":"power","hot":3,"pair":null,"name":"从后面按住","hint":""},{"id":"power-044","n":265,"cat":"power","hot":3,"pair":null,"name":"边言语调教边插入","hint":""},{"id":"power-028","n":249,"cat":"power","hot":3,"pair":null,"name":"反绑双手","hint":""},{"id":"power-039","n":260,"cat":"power","hot":3,"pair":null,"name":"命令翘起屁股","hint":""},{"id":"power-036","n":257,"cat":"power","hot":3,"pair":null,"name":"放置玩法","hint":"挑逗到一半，故意晾着不管"},{"id":"power-027","n":248,"cat":"power","hot":3,"pair":null,"name":"绳缚","hint":"用绳子捆绑身体"},{"id":"power-063","n":284,"cat":"power","hot":3,"pair":null,"name":"被当成物品","hint":""},{"id":"power-058","n":279,"cat":"power","hot":3,"pair":null,"name":"往腿上蹭","hint":""},{"id":"power-048","n":269,"cat":"power","hot":3,"pair":null,"name":"动不了还被撩弄","hint":""},{"id":"power-046","n":267,"cat":"power","hot":3,"pair":null,"name":"被压在身下","hint":"对方从上面压住，让自己动不了"},{"id":"power-016","n":237,"cat":"power","hot":3,"pair":null,"name":"无条件服从","hint":""},{"id":"power-042","n":263,"cat":"power","hot":3,"pair":null,"name":"持续刺激敏感处","hint":""},{"id":"power-065","n":286,"cat":"power","hot":3,"pair":null,"name":"镜前调教","hint":""},{"id":"power-029","n":250,"cat":"power","hot":3,"pair":null,"name":"拘束衣","hint":""},{"id":"power-059","n":280,"cat":"power","hot":3,"pair":null,"name":"人体家具","hint":"让人扮演椅子或桌子"},{"id":"power-043","n":264,"cat":"power","hot":3,"pair":null,"name":"边命令边插入","hint":""},{"id":"sense-014","n":305,"cat":"sense","hot":1,"pair":null,"name":"掏耳朵","hint":""},{"id":"sense-040","n":331,"cat":"sense","hot":1,"pair":null,"name":"挠脚心","hint":""},{"id":"sense-028","n":319,"cat":"sense","hot":1,"pair":null,"name":"抚摸背部","hint":""},{"id":"sense-013","n":304,"cat":"sense","hot":1,"pair":null,"name":"挠痒","hint":""},{"id":"sense-039","n":330,"cat":"sense","hot":1,"pair":null,"name":"感受体温","hint":""},{"id":"sense-029","n":320,"cat":"sense","hot":1,"pair":null,"name":"肌肤紧贴","hint":""},{"id":"sense-030","n":321,"cat":"sense","hot":1,"pair":null,"name":"被抚摸头发","hint":""},{"id":"sense-023","n":314,"cat":"sense","hot":1,"pair":null,"name":"情趣骰子","hint":"用掷出的点数决定下一步做什么"},{"id":"sense-009","n":300,"cat":"sense","hot":1,"pair":null,"name":"冰凉的手抚摸","hint":""},{"id":"sense-005","n":296,"cat":"sense","hot":2,"pair":null,"name":"沿全身轻抚","hint":""},{"id":"sense-017","n":308,"cat":"sense","hot":2,"pair":null,"name":"乳胶触感","hint":"橡胶衣紧紧贴合身体的感觉"},{"id":"sense-036","n":327,"cat":"sense","hot":2,"pair":null,"name":"羽毛般轻触","hint":"像羽毛拂过一样极轻地触碰"},{"id":"sense-011","n":302,"cat":"sense","hot":2,"pair":null,"name":"冰块轻抚","hint":""},{"id":"sense-025","n":316,"cat":"sense","hot":2,"pair":null,"name":"阿黑颜","hint":"被快感弄得失神的表情"},{"id":"sense-006","n":297,"cat":"sense","hot":2,"pair":null,"name":"滴上温热按摩油","hint":""},{"id":"sense-033","n":324,"cat":"sense","hot":2,"pair":null,"name":"摸到起鸡皮疙瘩","hint":""},{"id":"sense-020","n":311,"cat":"sense","hot":2,"pair":null,"name":"湿润肌肤相贴","hint":""},{"id":"sense-024","n":315,"cat":"sense","hot":2,"pair":null,"name":"清凉润滑液","hint":""},{"id":"sense-037","n":328,"cat":"sense","hot":2,"pair":null,"name":"全身抹油","hint":""},{"id":"sense-012","n":303,"cat":"sense","hot":2,"pair":null,"name":"羽毛轻扫","hint":""},{"id":"sense-034","n":325,"cat":"sense","hot":2,"pair":null,"name":"若有若无的触碰","hint":"指尖几乎贴到肌肤，却又似触非触地游走"},{"id":"sense-018","n":309,"cat":"sense","hot":2,"pair":null,"name":"气味控","hint":"被身体或衣物的气味吸引"},{"id":"sense-022","n":313,"cat":"sense","hot":2,"pair":null,"name":"舔掉奶油","hint":"舔去涂在身体上的东西"},{"id":"sense-007","n":298,"cat":"sense","hot":2,"pair":null,"name":"毛笔轻扫","hint":""},{"id":"sense-032","n":323,"cat":"sense","hot":2,"pair":null,"name":"用泡沫互相清洗","hint":""},{"id":"sense-015","n":306,"cat":"sense","hot":2,"pair":null,"name":"指尖游走","hint":""},{"id":"sense-016","n":307,"cat":"sense","hot":2,"pair":null,"name":"精油按摩","hint":""},{"id":"sense-027","n":318,"cat":"sense","hot":2,"pair":null,"name":"蒙眼接吻","hint":""},{"id":"sense-019","n":310,"cat":"sense","hot":2,"pair":null,"name":"眼罩配耳塞","hint":"看不见也听不见时，被对方触碰"},{"id":"sense-001","n":292,"cat":"sense","hot":2,"pair":null,"name":"蒙眼","hint":""},{"id":"sense-008","n":299,"cat":"sense","hot":2,"pair":null,"name":"震动挑逗","hint":""},{"id":"sense-042","n":333,"cat":"sense","hot":2,"pair":null,"name":"黑暗中感官放大","hint":""},{"id":"sense-041","n":332,"cat":"sense","hot":2,"pair":null,"name":"摸耳垂","hint":""},{"id":"sense-010","n":301,"cat":"sense","hot":2,"pair":null,"name":"冷热交替刺激","hint":"用温热和冰凉的物品轮流接触身体"},{"id":"sense-038","n":329,"cat":"sense","hot":3,"pair":null,"name":"吸吮阴蒂","hint":""},{"id":"sense-004","n":295,"cat":"sense","hot":3,"pair":null,"name":"轻揉睾丸","hint":""},{"id":"sense-031","n":322,"cat":"sense","hot":3,"pair":null,"name":"浑身润滑液","hint":""},{"id":"sense-026","n":317,"cat":"sense","hot":3,"pair":null,"name":"手指玩后庭","hint":""},{"id":"sense-035","n":326,"cat":"sense","hot":3,"pair":null,"name":"吸吮乳头","hint":""},{"id":"sense-021","n":312,"cat":"sense","hot":3,"pair":null,"name":"唾液玩法","hint":"滴下唾液，或嘴对嘴传递"},{"id":"sense-002","n":293,"cat":"sense","hot":3,"pair":null,"name":"胸部挑逗","hint":""},{"id":"sense-003","n":294,"cat":"sense","hot":3,"pair":null,"name":"阴蒂集中刺激","hint":""},{"id":"shy-011","n":344,"cat":"shy","hot":1,"pair":null,"name":"两人的暗号","hint":""},{"id":"shy-028","n":361,"cat":"shy","hot":1,"pair":null,"name":"诉说性爱幻想","hint":""},{"id":"shy-027","n":360,"cat":"shy","hot":1,"pair":null,"name":"羞耻提问","hint":""},{"id":"shy-009","n":342,"cat":"shy","hot":1,"pair":null,"name":"身体贴画","hint":"可以贴上再撕下的图案贴纸"},{"id":"shy-029","n":362,"cat":"shy","hot":1,"pair":null,"name":"聊荤段子","hint":""},{"id":"shy-030","n":363,"cat":"shy","hot":2,"pair":null,"name":"被一直盯着脸","hint":""},{"id":"shy-017","n":350,"cat":"shy","hot":2,"pair":null,"name":"开着灯","hint":""},{"id":"shy-003","n":336,"cat":"shy","hot":2,"pair":null,"name":"眼前脱衣秀","hint":""},{"id":"shy-021","n":354,"cat":"shy","hot":2,"pair":null,"name":"被说湿了","hint":""},{"id":"shy-012","n":345,"cat":"shy","hot":2,"pair":null,"name":"从后面悄悄抚摸","hint":""},{"id":"shy-005","n":338,"cat":"shy","hot":2,"pair":null,"name":"在家不穿内裤","hint":""},{"id":"shy-026","n":359,"cat":"shy","hot":2,"pair":null,"name":"遮住动情的脸","hint":""},{"id":"shy-022","n":355,"cat":"shy","hot":2,"pair":null,"name":"展示内裤","hint":""},{"id":"shy-006","n":339,"cat":"shy","hot":2,"pair":null,"name":"大胆清凉穿搭","hint":"只在房间里穿的大胆服装"},{"id":"shy-007","n":340,"cat":"shy","hot":2,"pair":null,"name":"身体涂鸦","hint":"用笔在身体上写色情的话，或被这样写"},{"id":"shy-004","n":337,"cat":"shy","hot":2,"pair":null,"name":"被细细打量","hint":""},{"id":"shy-024","n":357,"cat":"shy","hot":2,"pair":null,"name":"掀裙子","hint":""},{"id":"shy-014","n":347,"cat":"shy","hot":2,"pair":null,"name":"收集施法素材","hint":"收集自慰时看的色情图片和视频"},{"id":"shy-001","n":334,"cat":"shy","hot":2,"pair":null,"name":"性感热舞","hint":""},{"id":"shy-010","n":343,"cat":"shy","hot":2,"pair":null,"name":"羞耻的话","hint":""},{"id":"shy-013","n":346,"cat":"shy","hot":2,"pair":null,"name":"一起看色情片","hint":""},{"id":"shy-008","n":341,"cat":"shy","hot":2,"pair":null,"name":"体检扮演","hint":""},{"id":"shy-032","n":365,"cat":"shy","hot":2,"pair":null,"name":"被自己的叫声羞到","hint":""},{"id":"shy-015","n":348,"cat":"shy","hot":2,"pair":null,"name":"裸身做家务","hint":""},{"id":"shy-023","n":356,"cat":"shy","hot":2,"pair":null,"name":"把内裤套在头上","hint":""},{"id":"shy-033","n":366,"cat":"shy","hot":2,"pair":null,"name":"主动发出邀请","hint":""},{"id":"shy-020","n":353,"cat":"shy","hot":2,"pair":null,"name":"镜中的自己","hint":""},{"id":"shy-018","n":351,"cat":"shy","hot":3,"pair":null,"name":"被分开双腿","hint":""},{"id":"shy-025","n":358,"cat":"shy","hot":3,"pair":null,"name":"M字开腿","hint":"屈膝立起，双腿大幅向两侧张开"},{"id":"shy-031","n":364,"cat":"shy","hot":3,"pair":null,"name":"亮堂房间里做","hint":""},{"id":"shy-019","n":352,"cat":"shy","hot":3,"pair":null,"name":"被看着高潮表情","hint":""},{"id":"shy-002","n":335,"cat":"shy","hot":3,"pair":null,"name":"裸身跳舞","hint":"只在对方面前脱光了跳舞"},{"id":"shy-016","n":349,"cat":"shy","hot":3,"pair":null,"name":"掰开给对方看","hint":""},{"id":"bond-026","n":392,"cat":"bond","hot":1,"pair":null,"name":"夫妻重燃激情","hint":""},{"id":"bond-028","n":394,"cat":"bond","hot":1,"pair":null,"name":"异地恋","hint":""},{"id":"bond-025","n":391,"cat":"bond","hot":1,"pair":null,"name":"友达以上恋人未满","hint":""},{"id":"bond-021","n":387,"cat":"bond","hot":1,"pair":null,"name":"网上结识","hint":""},{"id":"bond-016","n":382,"cat":"bond","hot":1,"pair":null,"name":"年龄差情侣","hint":""},{"id":"bond-032","n":398,"cat":"bond","hot":1,"pair":"mm","name":"男男情侣","hint":"两个男人组成的情侣"},{"id":"bond-031","n":397,"cat":"bond","hot":1,"pair":"ff","name":"女女情侣","hint":"两个女人组成的情侣"},{"id":"bond-024","n":390,"cat":"bond","hot":1,"pair":null,"name":"同事恋爱","hint":""},{"id":"bond-001","n":367,"cat":"bond","hot":2,"pair":null,"name":"人妻","hint":""},{"id":"bond-017","n":383,"cat":"bond","hot":2,"pair":null,"name":"契约情侣","hint":""},{"id":"bond-019","n":385,"cat":"bond","hot":2,"pair":null,"name":"炮友","hint":"只有性关系的朋友"},{"id":"bond-027","n":393,"cat":"bond","hot":2,"pair":null,"name":"确定关系前的夜晚","hint":""},{"id":"bond-033","n":399,"cat":"bond","hot":2,"pair":null,"name":"由性生爱","hint":""},{"id":"bond-013","n":379,"cat":"bond","hot":2,"pair":null,"name":"身份悬殊的恋爱","hint":""},{"id":"bond-006","n":372,"cat":"bond","hot":2,"pair":null,"name":"劈腿","hint":""},{"id":"bond-005","n":371,"cat":"bond","hot":2,"pair":null,"name":"和上司婚外情","hint":""},{"id":"bond-023","n":389,"cat":"bond","hot":2,"pair":null,"name":"合租室友","hint":""},{"id":"bond-008","n":374,"cat":"bond","hot":2,"pair":null,"name":"被戴绿帽幻想","hint":"想象恋人与别人亲热而兴奋"},{"id":"bond-015","n":381,"cat":"bond","hot":2,"pair":null,"name":"与对手越界","hint":""},{"id":"bond-014","n":380,"cat":"bond","hot":2,"pair":null,"name":"敌对双方相恋","hint":""},{"id":"bond-004","n":370,"cat":"bond","hot":2,"pair":null,"name":"和同事的秘密关系","hint":""},{"id":"bond-020","n":386,"cat":"bond","hot":2,"pair":null,"name":"与前任旧情复燃","hint":""},{"id":"bond-012","n":378,"cat":"bond","hot":2,"pair":null,"name":"禁忌之恋","hint":""},{"id":"bond-011","n":377,"cat":"bond","hot":2,"pair":null,"name":"秘密恋情","hint":""},{"id":"bond-009","n":375,"cat":"bond","hot":2,"pair":null,"name":"夺人所爱","hint":"夺走已有恋人的对象"},{"id":"bond-018","n":384,"cat":"bond","hot":2,"pair":null,"name":"一夜情","hint":"只维持一晚的关系"},{"id":"bond-029","n":395,"cat":"bond","hot":2,"pair":null,"name":"隔壁房客","hint":""},{"id":"bond-003","n":369,"cat":"bond","hot":2,"pair":null,"name":"朋友的恋人","hint":""},{"id":"bond-007","n":373,"cat":"bond","hot":2,"pair":null,"name":"婚外情","hint":""},{"id":"bond-002","n":368,"cat":"bond","hot":2,"pair":null,"name":"寡妇","hint":""},{"id":"bond-022","n":388,"cat":"bond","hot":2,"pair":null,"name":"与挚友越界","hint":""},{"id":"bond-030","n":396,"cat":"bond","hot":2,"pair":null,"name":"业务往来对象","hint":""},{"id":"bond-010","n":376,"cat":"bond","hot":3,"pair":null,"name":"互换伴侣","hint":"两对情侣互换性爱对象"},{"id":"role-021","n":420,"cat":"role","hot":1,"pair":null,"name":"大小姐","hint":""},{"id":"role-042","n":441,"cat":"role","hot":1,"pair":null,"name":"偶像","hint":""},{"id":"role-051","n":450,"cat":"role","hot":1,"pair":null,"name":"搭讪扮演","hint":"装作初次见面，向对方示爱"},{"id":"role-023","n":422,"cat":"role","hot":1,"pair":null,"name":"和服","hint":""},{"id":"role-014","n":413,"cat":"role","hot":1,"pair":null,"name":"房东","hint":""},{"id":"role-031","n":430,"cat":"role","hot":1,"pair":null,"name":"天使","hint":""},{"id":"role-056","n":455,"cat":"role","hot":1,"pair":null,"name":"反派千金","hint":""},{"id":"role-040","n":439,"cat":"role","hot":1,"pair":null,"name":"狐妖","hint":""},{"id":"role-033","n":432,"cat":"role","hot":1,"pair":null,"name":"小仙子","hint":""},{"id":"role-024","n":423,"cat":"role","hot":1,"pair":null,"name":"精灵","hint":""},{"id":"role-028","n":427,"cat":"role","hot":1,"pair":null,"name":"公主","hint":""},{"id":"role-026","n":425,"cat":"role","hot":1,"pair":null,"name":"人鱼","hint":""},{"id":"role-034","n":433,"cat":"role","hot":1,"pair":null,"name":"女武神","hint":"北欧神话中驰骋战场的女性战士"},{"id":"role-039","n":438,"cat":"role","hot":1,"pair":null,"name":"巫女","hint":""},{"id":"role-018","n":417,"cat":"role","hot":1,"pair":null,"name":"保安","hint":""},{"id":"role-029","n":428,"cat":"role","hot":1,"pair":null,"name":"女神","hint":""},{"id":"role-030","n":429,"cat":"role","hot":1,"pair":null,"name":"猫耳","hint":""},{"id":"role-055","n":454,"cat":"role","hot":1,"pair":null,"name":"王子","hint":""},{"id":"role-001","n":400,"cat":"role","hot":1,"pair":null,"name":"扮演各种角色","hint":""},{"id":"role-008","n":407,"cat":"role","hot":1,"pair":null,"name":"律师","hint":""},{"id":"role-043","n":442,"cat":"role","hot":1,"pair":null,"name":"网红","hint":""},{"id":"role-035","n":434,"cat":"role","hot":1,"pair":null,"name":"兽人","hint":"长着动物耳朵或尾巴的人形角色"},{"id":"role-002","n":401,"cat":"role","hot":2,"pair":null,"name":"女上司","hint":""},{"id":"role-046","n":445,"cat":"role","hot":2,"pair":null,"name":"女装","hint":""},{"id":"role-003","n":402,"cat":"role","hot":2,"pair":null,"name":"总裁与秘书","hint":""},{"id":"role-041","n":440,"cat":"role","hot":2,"pair":null,"name":"女骑士","hint":""},{"id":"role-010","n":409,"cat":"role","hot":2,"pair":null,"name":"秘书","hint":""},{"id":"role-047","n":446,"cat":"role","hot":2,"pair":null,"name":"男装","hint":""},{"id":"role-052","n":451,"cat":"role","hot":2,"pair":"ff","name":"女上司与女下属","hint":""},{"id":"role-009","n":408,"cat":"role","hot":2,"pair":null,"name":"女总裁","hint":""},{"id":"role-045","n":444,"cat":"role","hot":2,"pair":null,"name":"按摩师","hint":""},{"id":"role-005","n":404,"cat":"role","hot":2,"pair":null,"name":"女医生","hint":""},{"id":"role-049","n":448,"cat":"role","hot":2,"pair":null,"name":"执事","hint":""},{"id":"role-038","n":437,"cat":"role","hot":2,"pair":null,"name":"修女","hint":""},{"id":"role-004","n":403,"cat":"role","hot":2,"pair":null,"name":"护士","hint":""},{"id":"role-017","n":416,"cat":"role","hot":2,"pair":null,"name":"间谍色诱","hint":""},{"id":"role-036","n":435,"cat":"role","hot":2,"pair":null,"name":"仿生人","hint":""},{"id":"role-011","n":410,"cat":"role","hot":2,"pair":null,"name":"空乘","hint":""},{"id":"role-025","n":424,"cat":"role","hot":2,"pair":null,"name":"夜族伯爵","hint":""},{"id":"role-006","n":405,"cat":"role","hot":2,"pair":null,"name":"医生与患者","hint":""},{"id":"role-020","n":419,"cat":"role","hot":2,"pair":null,"name":"兔女郎","hint":""},{"id":"role-012","n":411,"cat":"role","hot":2,"pair":null,"name":"女军官","hint":""},{"id":"role-013","n":412,"cat":"role","hot":2,"pair":null,"name":"健身教练","hint":""},{"id":"role-050","n":449,"cat":"role","hot":2,"pair":null,"name":"陪酒女郎","hint":""},{"id":"role-054","n":453,"cat":"role","hot":2,"pair":"mm","name":"男上司与男下属","hint":""},{"id":"role-022","n":421,"cat":"role","hot":2,"pair":null,"name":"旗袍","hint":""},{"id":"role-007","n":406,"cat":"role","hot":2,"pair":null,"name":"女警","hint":""},{"id":"role-032","n":431,"cat":"role","hot":2,"pair":null,"name":"恶魔","hint":""},{"id":"role-015","n":414,"cat":"role","hot":2,"pair":null,"name":"旅馆老板娘","hint":""},{"id":"role-016","n":415,"cat":"role","hot":2,"pair":null,"name":"上司与下属","hint":""},{"id":"role-027","n":426,"cat":"role","hot":2,"pair":null,"name":"魔王","hint":""},{"id":"role-019","n":418,"cat":"role","hot":2,"pair":null,"name":"女仆","hint":""},{"id":"role-044","n":443,"cat":"role","hot":2,"pair":null,"name":"男公关","hint":""},{"id":"role-057","n":456,"cat":"role","hot":2,"pair":null,"name":"美容护理师","hint":""},{"id":"role-053","n":452,"cat":"role","hot":2,"pair":"ff","name":"女女情趣服务扮演","hint":"假装在为女性提供亲密抚慰的店里"},{"id":"role-048","n":447,"cat":"role","hot":3,"pair":null,"name":"男梦魔","hint":"夜里悄然来访的男性梦魔"},{"id":"role-037","n":436,"cat":"role","hot":3,"pair":null,"name":"魅魔","hint":"吸取精气的女性梦魔"},{"id":"fantasy-003","n":459,"cat":"fantasy","hot":1,"pair":null,"name":"彼此暗恋","hint":"彼此喜欢，却都没能说出口"},{"id":"fantasy-005","n":461,"cat":"fantasy","hot":1,"pair":null,"name":"错过后终于相拥","hint":""},{"id":"fantasy-040","n":496,"cat":"fantasy","hot":1,"pair":null,"name":"与机器人相恋","hint":""},{"id":"fantasy-009","n":465,"cat":"fantasy","hot":1,"pair":null,"name":"被读心","hint":""},{"id":"fantasy-006","n":462,"cat":"fantasy","hot":2,"pair":null,"name":"堕入邪道","hint":"正义的一方受诱惑，转向邪恶阵营"},{"id":"fantasy-021","n":477,"cat":"fantasy","hot":2,"pair":null,"name":"发情期","hint":""},{"id":"fantasy-030","n":486,"cat":"fantasy","hot":2,"pair":null,"name":"魔法增强感度","hint":""},{"id":"fantasy-001","n":457,"cat":"fantasy","hot":2,"pair":null,"name":"想支配对方","hint":""},{"id":"fantasy-012","n":468,"cat":"fantasy","hot":2,"pair":null,"name":"身体大小变化","hint":""},{"id":"fantasy-013","n":469,"cat":"fantasy","hot":2,"pair":null,"name":"变成人偶的幻想","hint":""},{"id":"fantasy-036","n":492,"cat":"fantasy","hot":2,"pair":"ff","name":"觉醒女女之爱","hint":""},{"id":"fantasy-011","n":467,"cat":"fantasy","hot":2,"pair":null,"name":"身体发热的诅咒","hint":""},{"id":"fantasy-004","n":460,"cat":"fantasy","hot":2,"pair":null,"name":"反被推倒","hint":""},{"id":"fantasy-037","n":493,"cat":"fantasy","hot":2,"pair":null,"name":"后宫","hint":""},{"id":"fantasy-035","n":491,"cat":"fantasy","hot":2,"pair":"mm","name":"直男觉醒","hint":"原本喜欢异性的男人，对男人产生欲望"},{"id":"fantasy-029","n":485,"cat":"fantasy","hot":2,"pair":null,"name":"异世界性爱","hint":""},{"id":"fantasy-010","n":466,"cat":"fantasy","hot":2,"pair":null,"name":"失重性爱","hint":""},{"id":"fantasy-038","n":494,"cat":"fantasy","hot":2,"pair":null,"name":"逆后宫","hint":""},{"id":"fantasy-034","n":490,"cat":"fantasy","hot":2,"pair":null,"name":"同一夜不断重来","hint":""},{"id":"fantasy-002","n":458,"cat":"fantasy","hot":2,"pair":null,"name":"互相独占","hint":""},{"id":"fantasy-019","n":475,"cat":"fantasy","hot":2,"pair":null,"name":"性别互换","hint":""},{"id":"fantasy-014","n":470,"cat":"fantasy","hot":2,"pair":null,"name":"梦中性爱","hint":""},{"id":"fantasy-017","n":473,"cat":"fantasy","hot":3,"pair":null,"name":"非人恋人","hint":"与非人类的存在交合"},{"id":"fantasy-008","n":464,"cat":"fantasy","hot":3,"pair":null,"name":"群交","hint":"多人一起交欢"},{"id":"fantasy-025","n":481,"cat":"fantasy","hot":3,"pair":null,"name":"孕期性爱","hint":""},{"id":"fantasy-026","n":482,"cat":"fantasy","hot":3,"pair":null,"name":"易孕期做爱","hint":"特意选容易怀孕的日子做"},{"id":"fantasy-039","n":495,"cat":"fantasy","hot":3,"pair":null,"name":"被两人夹在中间","hint":""},{"id":"fantasy-020","n":476,"cat":"fantasy","hot":3,"pair":null,"name":"史莱姆","hint":""},{"id":"fantasy-033","n":489,"cat":"fantasy","hot":3,"pair":null,"name":"被分身玩弄","hint":""},{"id":"fantasy-023","n":479,"cat":"fantasy","hot":3,"pair":null,"name":"挤奶玩法","hint":"幻想乳房被挤出乳汁"},{"id":"fantasy-022","n":478,"cat":"fantasy","hot":3,"pair":null,"name":"被产卵","hint":"被产下卵的幻想"},{"id":"fantasy-031","n":487,"cat":"fantasy","hot":3,"pair":null,"name":"淫纹","hint":"下腹图案发光就会发情的设定"},{"id":"fantasy-007","n":463,"cat":"fantasy","hot":3,"pair":null,"name":"三人行","hint":"三个人一起做爱"},{"id":"fantasy-024","n":480,"cat":"fantasy","hot":3,"pair":null,"name":"让对方怀孕","hint":""},{"id":"fantasy-027","n":483,"cat":"fantasy","hot":3,"pair":null,"name":"一穴双插","hint":"同一个穴同时容纳两根阴茎"},{"id":"fantasy-028","n":484,"cat":"fantasy","hot":3,"pair":null,"name":"敏感度翻倍","hint":""},{"id":"fantasy-016","n":472,"cat":"fantasy","hot":3,"pair":null,"name":"触手","hint":"被多条触手缠绕包裹"},{"id":"fantasy-018","n":474,"cat":"fantasy","hot":3,"pair":null,"name":"扶她","hint":"女性身体同时长有阴茎的设定"},{"id":"fantasy-032","n":488,"cat":"fantasy","hot":3,"pair":null,"name":"被淫魔榨取","hint":""},{"id":"fantasy-015","n":471,"cat":"fantasy","hot":3,"pair":null,"name":"被机器玩弄","hint":""},{"id":"omega-004","n":500,"cat":"omega","hot":1,"pair":null,"name":"贝塔","hint":"ABO世界中没有发情期的性别"},{"id":"omega-020","n":516,"cat":"omega","hot":1,"pair":null,"name":"转生后相恋","hint":""},{"id":"omega-021","n":517,"cat":"omega","hot":1,"pair":null,"name":"筑巢","hint":"欧米伽收集伴侣的衣物来布置睡窝"},{"id":"omega-007","n":503,"cat":"omega","hot":2,"pair":null,"name":"临时伴侣","hint":""},{"id":"omega-009","n":505,"cat":"omega","hot":2,"pair":null,"name":"结契","hint":""},{"id":"omega-018","n":514,"cat":"omega","hot":2,"pair":null,"name":"安抚感官过载","hint":""},{"id":"omega-008","n":504,"cat":"omega","hot":2,"pair":null,"name":"命定伴侣","hint":""},{"id":"omega-006","n":502,"cat":"omega","hot":2,"pair":null,"name":"结为伴侣","hint":"在ABO世界里结成终身伴侣"},{"id":"omega-002","n":498,"cat":"omega","hot":2,"pair":null,"name":"阿尔法","hint":"ABO世界中处于支配地位的性别"},{"id":"omega-001","n":497,"cat":"omega","hot":2,"pair":null,"name":"ABO世界","hint":"除男女外，还分为阿尔法、贝塔、欧米伽的世界"},{"id":"omega-005","n":501,"cat":"omega","hot":2,"pair":null,"name":"信息素","hint":""},{"id":"omega-003","n":499,"cat":"omega","hot":2,"pair":null,"name":"欧米伽","hint":"ABO世界中有发情期的性别"},{"id":"omega-023","n":519,"cat":"omega","hot":2,"pair":null,"name":"发情期照料","hint":""},{"id":"omega-016","n":512,"cat":"omega","hot":2,"pair":null,"name":"精神世界相连","hint":""},{"id":"omega-022","n":518,"cat":"omega","hot":2,"pair":null,"name":"伴侣的气味","hint":""},{"id":"omega-015","n":511,"cat":"omega","hot":2,"pair":null,"name":"哨向世界","hint":"感官敏锐的战士与能安抚他们的向导共存的世界"},{"id":"omega-019","n":515,"cat":"omega","hot":3,"pair":null,"name":"双性","hint":"同时具备男女两种身体特征"},{"id":"omega-017","n":513,"cat":"omega","hot":3,"pair":null,"name":"结合热","hint":"精神结合时，身体也随之发热的设定"},{"id":"omega-013","n":509,"cat":"omega","hot":3,"pair":null,"name":"成结","hint":"射精时根部膨大，暂时无法拔出的设定"},{"id":"omega-012","n":508,"cat":"omega","hot":3,"pair":null,"name":"抑制剂失效","hint":"压制发情的作用消退了"},{"id":"omega-010","n":506,"cat":"omega","hot":3,"pair":null,"name":"欧米伽热潮","hint":"欧米伽的发情阶段"},{"id":"omega-014","n":510,"cat":"omega","hot":3,"pair":null,"name":"男性怀孕","hint":""},{"id":"omega-011","n":507,"cat":"omega","hot":3,"pair":null,"name":"阿尔法易感期","hint":"阿尔法进入发情状态"},{"id":"wear-032","n":551,"cat":"wear","hot":1,"pair":null,"name":"戒指","hint":""},{"id":"wear-007","n":526,"cat":"wear","hot":1,"pair":null,"name":"高跟鞋","hint":""},{"id":"wear-058","n":577,"cat":"wear","hot":1,"pair":null,"name":"美甲","hint":""},{"id":"wear-003","n":522,"cat":"wear","hot":1,"pair":null,"name":"白丝","hint":""},{"id":"wear-010","n":529,"cat":"wear","hot":1,"pair":null,"name":"蕾丝花边手套","hint":""},{"id":"wear-042","n":561,"cat":"wear","hot":1,"pair":null,"name":"拳击绷带","hint":"格斗运动中缠在拳头上的布带"},{"id":"wear-026","n":545,"cat":"wear","hot":1,"pair":null,"name":"风衣","hint":""},{"id":"wear-028","n":547,"cat":"wear","hot":1,"pair":null,"name":"金框眼镜","hint":""},{"id":"wear-027","n":546,"cat":"wear","hot":1,"pair":null,"name":"灰色卫裤","hint":"贴合身体线条，有时会凸显男性胯下轮廓"},{"id":"wear-041","n":560,"cat":"wear","hot":1,"pair":null,"name":"发带","hint":""},{"id":"wear-054","n":573,"cat":"wear","hot":1,"pair":null,"name":"香水","hint":""},{"id":"wear-033","n":552,"cat":"wear","hot":1,"pair":null,"name":"耳饰","hint":""},{"id":"wear-011","n":530,"cat":"wear","hot":1,"pair":null,"name":"颈饰","hint":"紧贴脖子佩戴的装饰"},{"id":"wear-015","n":534,"cat":"wear","hot":1,"pair":null,"name":"比基尼","hint":""},{"id":"wear-006","n":525,"cat":"wear","hot":1,"pair":null,"name":"过膝袜","hint":"长到膝盖上方的袜子"},{"id":"wear-021","n":540,"cat":"wear","hot":1,"pair":null,"name":"白衬衫","hint":""},{"id":"wear-053","n":572,"cat":"wear","hot":1,"pair":null,"name":"细肩带背心","hint":""},{"id":"wear-022","n":541,"cat":"wear","hot":1,"pair":null,"name":"领带","hint":""},{"id":"wear-044","n":563,"cat":"wear","hot":1,"pair":null,"name":"棒球帽","hint":""},{"id":"wear-008","n":527,"cat":"wear","hot":1,"pair":null,"name":"长筒靴","hint":""},{"id":"wear-057","n":576,"cat":"wear","hot":1,"pair":null,"name":"红色口红","hint":""},{"id":"wear-045","n":564,"cat":"wear","hot":1,"pair":null,"name":"口罩","hint":""},{"id":"wear-009","n":528,"cat":"wear","hot":1,"pair":null,"name":"蕾丝","hint":""},{"id":"wear-071","n":590,"cat":"wear","hot":1,"pair":null,"name":"浴衣","hint":""},{"id":"wear-016","n":535,"cat":"wear","hot":1,"pair":null,"name":"运动内衣","hint":""},{"id":"wear-001","n":520,"cat":"wear","hot":1,"pair":null,"name":"丝袜","hint":""},{"id":"wear-059","n":578,"cat":"wear","hot":1,"pair":null,"name":"露脐装","hint":""},{"id":"wear-036","n":555,"cat":"wear","hot":1,"pair":null,"name":"军牌项链","hint":"做成军用身份牌形状的颈部饰品"},{"id":"wear-047","n":566,"cat":"wear","hot":1,"pair":null,"name":"浴袍","hint":""},{"id":"wear-029","n":548,"cat":"wear","hot":1,"pair":null,"name":"黑手套","hint":""},{"id":"wear-017","n":536,"cat":"wear","hot":1,"pair":null,"name":"啦啦队装扮","hint":""},{"id":"wear-067","n":586,"cat":"wear","hot":1,"pair":null,"name":"背带","hint":""},{"id":"wear-037","n":556,"cat":"wear","hot":1,"pair":null,"name":"篮球鞋","hint":""},{"id":"wear-039","n":558,"cat":"wear","hot":1,"pair":null,"name":"白袜","hint":""},{"id":"wear-034","n":553,"cat":"wear","hot":1,"pair":null,"name":"项链","hint":""},{"id":"wear-014","n":533,"cat":"wear","hot":1,"pair":null,"name":"婚纱","hint":""},{"id":"wear-024","n":543,"cat":"wear","hot":1,"pair":null,"name":"白大褂","hint":""},{"id":"wear-046","n":565,"cat":"wear","hot":1,"pair":null,"name":"挂在颈间的耳机","hint":""},{"id":"wear-031","n":550,"cat":"wear","hot":1,"pair":null,"name":"手表","hint":""},{"id":"wear-040","n":559,"cat":"wear","hot":1,"pair":null,"name":"运动护腕","hint":""},{"id":"wear-019","n":538,"cat":"wear","hot":1,"pair":null,"name":"穿恋人的衬衫","hint":"借穿恋人宽大的衬衫"},{"id":"wear-030","n":549,"cat":"wear","hot":1,"pair":null,"name":"皮手套","hint":""},{"id":"wear-020","n":539,"cat":"wear","hot":1,"pair":null,"name":"西装","hint":""},{"id":"wear-070","n":589,"cat":"wear","hot":1,"pair":null,"name":"竞技泳衣","hint":""},{"id":"wear-023","n":542,"cat":"wear","hot":1,"pair":null,"name":"军装","hint":""},{"id":"wear-038","n":557,"cat":"wear","hot":1,"pair":null,"name":"运动队服","hint":""},{"id":"wear-025","n":544,"cat":"wear","hot":1,"pair":null,"name":"高领衫","hint":""},{"id":"wear-043","n":562,"cat":"wear","hot":1,"pair":null,"name":"连帽衫","hint":""},{"id":"wear-050","n":569,"cat":"wear","hot":2,"pair":null,"name":"汗湿的衣服","hint":""},{"id":"wear-013","n":532,"cat":"wear","hot":2,"pair":null,"name":"连体紧身衣","hint":""},{"id":"wear-048","n":567,"cat":"wear","hot":2,"pair":null,"name":"低腰裤","hint":"腰线低于髋骨的裤子"},{"id":"wear-004","n":523,"cat":"wear","hot":2,"pair":null,"name":"渔网袜","hint":""},{"id":"wear-035","n":554,"cat":"wear","hot":2,"pair":null,"name":"身体链","hint":"挂在身上、装饰肌肤的细链子"},{"id":"wear-060","n":579,"cat":"wear","hot":2,"pair":null,"name":"清纯衣服配情趣内衣","hint":"外衣端庄，里面的内衣却很大胆"},{"id":"wear-012","n":531,"cat":"wear","hot":2,"pair":null,"name":"皮革衣装","hint":""},{"id":"wear-056","n":575,"cat":"wear","hot":2,"pair":null,"name":"皮革束带","hint":"束在胸部或腰间的装饰皮带"},{"id":"wear-069","n":588,"cat":"wear","hot":2,"pair":null,"name":"日式兜裆布","hint":""},{"id":"wear-064","n":583,"cat":"wear","hot":2,"pair":null,"name":"系带内裤","hint":"两侧用细带打结的内裤"},{"id":"wear-055","n":574,"cat":"wear","hot":2,"pair":null,"name":"乳贴","hint":"贴在乳头上遮挡的贴片"},{"id":"wear-068","n":587,"cat":"wear","hot":2,"pair":null,"name":"男士平角内裤","hint":""},{"id":"wear-066","n":585,"cat":"wear","hot":2,"pair":null,"name":"不戴胸罩","hint":""},{"id":"wear-062","n":581,"cat":"wear","hot":2,"pair":null,"name":"衣衫半敞","hint":""},{"id":"wear-061","n":580,"cat":"wear","hot":2,"pair":null,"name":"情趣内衣","hint":""},{"id":"wear-049","n":568,"cat":"wear","hot":2,"pair":null,"name":"湿透的薄衣","hint":""},{"id":"wear-005","n":524,"cat":"wear","hot":2,"pair":null,"name":"吊袜带","hint":"用来固定大腿长袜的带子"},{"id":"wear-052","n":571,"cat":"wear","hot":2,"pair":null,"name":"刚脱下的袜子","hint":""},{"id":"wear-063","n":582,"cat":"wear","hot":2,"pair":null,"name":"丁字裤","hint":""},{"id":"wear-002","n":521,"cat":"wear","hot":2,"pair":null,"name":"黑丝","hint":""},{"id":"wear-051","n":570,"cat":"wear","hot":3,"pair":null,"name":"刚脱下的内裤","hint":""},{"id":"wear-018","n":537,"cat":"wear","hot":3,"pair":null,"name":"真空围裙","hint":"全身只穿一条围裙"},{"id":"wear-065","n":584,"cat":"wear","hot":3,"pair":null,"name":"开孔内衣","hint":"私密部位留有开口的内衣"},{"id":"room-046","n":636,"cat":"room","hot":1,"pair":null,"name":"包场浴池","hint":""},{"id":"room-039","n":629,"cat":"room","hot":1,"pair":null,"name":"度假出租别墅","hint":""},{"id":"room-011","n":601,"cat":"room","hot":1,"pair":null,"name":"瑜伽垫上","hint":""},{"id":"room-050","n":640,"cat":"room","hot":1,"pair":null,"name":"烛光","hint":""},{"id":"room-038","n":628,"cat":"room","hot":1,"pair":null,"name":"画室","hint":""},{"id":"room-051","n":641,"cat":"room","hot":1,"pair":null,"name":"晨光中的床","hint":""},{"id":"room-042","n":632,"cat":"room","hot":1,"pair":null,"name":"雨夜的房间","hint":""},{"id":"room-017","n":607,"cat":"room","hot":1,"pair":null,"name":"被炉","hint":""},{"id":"room-019","n":609,"cat":"room","hot":1,"pair":null,"name":"壁橱","hint":""},{"id":"room-016","n":606,"cat":"room","hot":1,"pair":null,"name":"日式房间","hint":""},{"id":"room-052","n":642,"cat":"room","hot":1,"pair":null,"name":"床单里","hint":""},{"id":"room-035","n":625,"cat":"room","hot":1,"pair":null,"name":"四柱帷幔床","hint":""},{"id":"room-006","n":596,"cat":"room","hot":1,"pair":null,"name":"沙发","hint":""},{"id":"room-010","n":600,"cat":"room","hot":1,"pair":null,"name":"阁楼","hint":""},{"id":"room-013","n":603,"cat":"room","hot":1,"pair":null,"name":"书房","hint":""},{"id":"room-040","n":630,"cat":"room","hot":1,"pair":null,"name":"船舱客房","hint":""},{"id":"room-008","n":598,"cat":"room","hot":1,"pair":null,"name":"拉上窗帘的房间","hint":""},{"id":"room-047","n":637,"cat":"room","hot":1,"pair":null,"name":"榻榻米上","hint":""},{"id":"room-009","n":599,"cat":"room","hot":1,"pair":null,"name":"高架床","hint":""},{"id":"room-024","n":614,"cat":"room","hot":1,"pair":null,"name":"情侣酒店","hint":""},{"id":"room-005","n":595,"cat":"room","hot":1,"pair":null,"name":"客厅","hint":""},{"id":"room-045","n":635,"cat":"room","hot":1,"pair":null,"name":"酒店套房","hint":""},{"id":"room-001","n":591,"cat":"room","hot":1,"pair":null,"name":"浴室","hint":""},{"id":"room-033","n":623,"cat":"room","hot":1,"pair":null,"name":"吊床","hint":""},{"id":"room-036","n":626,"cat":"room","hot":1,"pair":null,"name":"自宅健身房","hint":""},{"id":"room-032","n":622,"cat":"room","hot":1,"pair":null,"name":"步入式衣帽间","hint":""},{"id":"room-025","n":615,"cat":"room","hot":1,"pair":null,"name":"豪华酒店","hint":""},{"id":"room-030","n":620,"cat":"room","hot":1,"pair":null,"name":"电竞椅","hint":""},{"id":"room-018","n":608,"cat":"room","hot":1,"pair":null,"name":"被窝里","hint":""},{"id":"room-004","n":594,"cat":"room","hot":1,"pair":null,"name":"卧室","hint":""},{"id":"room-026","n":616,"cat":"room","hot":1,"pair":null,"name":"私人影音室","hint":""},{"id":"room-034","n":624,"cat":"room","hot":1,"pair":null,"name":"水床","hint":"注满水、会随动作晃动的床"},{"id":"room-022","n":612,"cat":"room","hot":1,"pair":null,"name":"日式旅馆客房","hint":""},{"id":"room-012","n":602,"cat":"room","hot":2,"pair":null,"name":"玄关","hint":"一进门就迫不及待"},{"id":"room-027","n":617,"cat":"room","hot":2,"pair":null,"name":"隔音房","hint":""},{"id":"room-014","n":604,"cat":"room","hot":2,"pair":null,"name":"自宅楼梯","hint":""},{"id":"room-037","n":627,"cat":"room","hot":2,"pair":null,"name":"满墙镜子的房间","hint":""},{"id":"room-003","n":593,"cat":"room","hot":2,"pair":null,"name":"厨房","hint":""},{"id":"room-041","n":631,"cat":"room","hot":2,"pair":null,"name":"浴缸里","hint":""},{"id":"room-002","n":592,"cat":"room","hot":2,"pair":null,"name":"盥洗台镜前","hint":""},{"id":"room-044","n":634,"cat":"room","hot":2,"pair":null,"name":"按摩床","hint":""},{"id":"room-023","n":613,"cat":"room","hot":2,"pair":null,"name":"包场桑拿房","hint":""},{"id":"room-043","n":633,"cat":"room","hot":2,"pair":null,"name":"桌子底下","hint":""},{"id":"room-049","n":639,"cat":"room","hot":2,"pair":null,"name":"床沿","hint":""},{"id":"room-029","n":619,"cat":"room","hot":2,"pair":null,"name":"居家办公间隙","hint":""},{"id":"room-021","n":611,"cat":"room","hot":2,"pair":null,"name":"淋浴间","hint":""},{"id":"room-048","n":638,"cat":"room","hot":2,"pair":null,"name":"地板上","hint":""},{"id":"room-028","n":618,"cat":"room","hot":2,"pair":null,"name":"在家小酌后","hint":""},{"id":"room-007","n":597,"cat":"room","hot":2,"pair":null,"name":"餐桌","hint":""},{"id":"room-015","n":605,"cat":"room","hot":2,"pair":null,"name":"自宅走廊","hint":""},{"id":"room-020","n":610,"cat":"room","hot":2,"pair":null,"name":"洗衣机上","hint":""},{"id":"room-031","n":621,"cat":"room","hot":2,"pair":null,"name":"气泡浴缸","hint":"会冒泡的按摩浴缸"},{"id":"room-053","n":643,"cat":"room","hot":2,"pair":null,"name":"书桌上","hint":""},{"id":"chara-031","n":674,"cat":"chara","hot":1,"pair":null,"name":"恋爱脑","hint":""},{"id":"chara-065","n":708,"cat":"chara","hot":1,"pair":null,"name":"安静的人","hint":""},{"id":"chara-044","n":687,"cat":"chara","hot":1,"pair":null,"name":"天才","hint":""},{"id":"chara-011","n":654,"cat":"chara","hot":1,"pair":null,"name":"包容力强的人","hint":""},{"id":"chara-026","n":669,"cat":"chara","hot":1,"pair":null,"name":"大型犬型","hint":"亲人热情，又专一"},{"id":"chara-022","n":665,"cat":"chara","hot":1,"pair":null,"name":"腹黑","hint":""},{"id":"chara-028","n":671,"cat":"chara","hot":1,"pair":null,"name":"野性","hint":""},{"id":"chara-060","n":703,"cat":"chara","hot":1,"pair":null,"name":"清纯系","hint":""},{"id":"chara-030","n":673,"cat":"chara","hot":1,"pair":null,"name":"醋劲大","hint":""},{"id":"chara-042","n":685,"cat":"chara","hot":1,"pair":null,"name":"运动健将型","hint":""},{"id":"chara-032","n":675,"cat":"chara","hot":1,"pair":null,"name":"纯情","hint":""},{"id":"chara-036","n":679,"cat":"chara","hot":1,"pair":null,"name":"天然呆","hint":""},{"id":"chara-018","n":661,"cat":"chara","hot":1,"pair":null,"name":"冷淡回应","hint":"态度淡淡的，不太热情"},{"id":"chara-021","n":664,"cat":"chara","hot":1,"pair":null,"name":"危险气息","hint":""},{"id":"chara-041","n":684,"cat":"chara","hot":1,"pair":null,"name":"军人","hint":""},{"id":"chara-017","n":660,"cat":"chara","hot":1,"pair":null,"name":"忧郁美人","hint":""},{"id":"chara-049","n":692,"cat":"chara","hot":1,"pair":null,"name":"长在审美点上","hint":""},{"id":"chara-005","n":648,"cat":"chara","hot":1,"pair":null,"name":"忘不掉的人","hint":""},{"id":"chara-012","n":655,"cat":"chara","hot":1,"pair":null,"name":"御姐型","hint":""},{"id":"chara-056","n":699,"cat":"chara","hot":1,"pair":null,"name":"特工","hint":""},{"id":"chara-016","n":659,"cat":"chara","hot":1,"pair":null,"name":"高岭之花型","hint":""},{"id":"chara-001","n":644,"cat":"chara","hot":1,"pair":null,"name":"年上恋人","hint":""},{"id":"chara-014","n":657,"cat":"chara","hot":1,"pair":null,"name":"禁欲系","hint":"看起来对性没什么兴趣的人"},{"id":"chara-034","n":677,"cat":"chara","hot":1,"pair":null,"name":"傲娇","hint":"明明喜欢，却不肯坦率表达"},{"id":"chara-020","n":663,"cat":"chara","hot":1,"pair":null,"name":"反差萌","hint":""},{"id":"chara-040","n":683,"cat":"chara","hot":1,"pair":null,"name":"职场前辈","hint":""},{"id":"chara-002","n":645,"cat":"chara","hot":1,"pair":null,"name":"年下恋人","hint":"双方都是成年人，对方比自己年轻"},{"id":"chara-043","n":686,"cat":"chara","hot":1,"pair":null,"name":"精英","hint":""},{"id":"chara-039","n":682,"cat":"chara","hot":1,"pair":null,"name":"唯我独尊型","hint":""},{"id":"chara-048","n":691,"cat":"chara","hot":1,"pair":null,"name":"情场浪子","hint":""},{"id":"chara-004","n":647,"cat":"chara","hot":1,"pair":null,"name":"一见钟情","hint":""},{"id":"chara-037","n":680,"cat":"chara","hot":1,"pair":null,"name":"会保护你的人","hint":""},{"id":"chara-019","n":662,"cat":"chara","hot":1,"pair":null,"name":"脆弱感美人","hint":""},{"id":"chara-059","n":702,"cat":"chara","hot":1,"pair":null,"name":"辣妹","hint":""},{"id":"chara-057","n":700,"cat":"chara","hot":1,"pair":null,"name":"消防员","hint":""},{"id":"chara-015","n":658,"cat":"chara","hot":1,"pair":null,"name":"高冷","hint":""},{"id":"chara-046","n":689,"cat":"chara","hot":1,"pair":null,"name":"有钱人","hint":""},{"id":"chara-051","n":694,"cat":"chara","hot":1,"pair":null,"name":"天真烂漫的成年人","hint":""},{"id":"chara-047","n":690,"cat":"chara","hot":1,"pair":null,"name":"豪门继承人","hint":"名门或大企业的接班人"},{"id":"chara-033","n":676,"cat":"chara","hot":1,"pair":null,"name":"温柔的人","hint":""},{"id":"chara-003","n":646,"cat":"chara","hot":1,"pair":null,"name":"纠缠多年的缘分","hint":""},{"id":"chara-038","n":681,"cat":"chara","hot":1,"pair":null,"name":"善于引导的人","hint":""},{"id":"chara-062","n":705,"cat":"chara","hot":1,"pair":null,"name":"敬语系","hint":""},{"id":"chara-045","n":688,"cat":"chara","hot":1,"pair":null,"name":"聪明的人","hint":""},{"id":"chara-050","n":693,"cat":"chara","hot":1,"pair":null,"name":"成熟大叔","hint":""},{"id":"chara-009","n":652,"cat":"chara","hot":1,"pair":null,"name":"全能宠溺型恋人","hint":"样样拿手，又愿意全心付出的理想伴侣"},{"id":"chara-063","n":706,"cat":"chara","hot":1,"pair":null,"name":"慵懒低能量型","hint":"懒洋洋的，情绪起伏不大"},{"id":"chara-024","n":667,"cat":"chara","hot":1,"pair":null,"name":"很会夸人","hint":""},{"id":"chara-029","n":672,"cat":"chara","hot":1,"pair":null,"name":"爱撒娇","hint":""},{"id":"chara-061","n":704,"cat":"chara","hot":1,"pair":null,"name":"霸气强势型","hint":""},{"id":"chara-027","n":670,"cat":"chara","hot":1,"pair":null,"name":"猫系","hint":"随心所欲，只在想撒娇时靠过来"},{"id":"chara-035","n":678,"cat":"chara","hot":1,"pair":null,"name":"毒舌","hint":""},{"id":"chara-053","n":696,"cat":"chara","hot":2,"pair":null,"name":"经验丰富","hint":""},{"id":"chara-008","n":651,"cat":"chara","hot":2,"pair":null,"name":"占有欲强","hint":""},{"id":"chara-068","n":711,"cat":"chara","hot":2,"pair":"mm","name":"男同一号","hint":"男性之间负责插入的一方"},{"id":"chara-007","n":650,"cat":"chara","hot":2,"pair":null,"name":"强势抖M","hint":""},{"id":"chara-054","n":697,"cat":"chara","hot":2,"pair":null,"name":"只在夜里大胆","hint":""},{"id":"chara-025","n":668,"cat":"chara","hot":2,"pair":null,"name":"病娇","hint":"喜欢得太过头，爱得让人难以承受"},{"id":"chara-066","n":709,"cat":"chara","hot":2,"pair":"ff","name":"女女主动方","hint":"女性之间负责主动进攻的一方"},{"id":"chara-069","n":712,"cat":"chara","hot":2,"pair":"mm","name":"男同零号","hint":"男性之间负责接受插入的一方"},{"id":"chara-058","n":701,"cat":"chara","hot":2,"pair":null,"name":"熟女","hint":"年纪较长、富有成熟魅力的女性"},{"id":"chara-052","n":695,"cat":"chara","hot":2,"pair":null,"name":"性欲旺盛","hint":""},{"id":"chara-023","n":666,"cat":"chara","hot":2,"pair":null,"name":"撩人高手","hint":""},{"id":"chara-064","n":707,"cat":"chara","hot":2,"pair":null,"name":"小恶魔型","hint":""},{"id":"chara-055","n":698,"cat":"chara","hot":2,"pair":null,"name":"地下势力头目","hint":""},{"id":"chara-006","n":649,"cat":"chara","hot":2,"pair":null,"name":"温柔抖S","hint":""},{"id":"chara-070","n":713,"cat":"chara","hot":2,"pair":"mm","name":"可攻可受","hint":"既能做插入方，也能做接受方"},{"id":"chara-013","n":656,"cat":"chara","hot":2,"pair":null,"name":"女王气场","hint":""},{"id":"chara-067","n":710,"cat":"chara","hot":2,"pair":"ff","name":"女女接受方","hint":"女性之间负责接受爱抚的一方"},{"id":"chara-010","n":653,"cat":"chara","hot":3,"pair":null,"name":"主动挑逗的女人","hint":"会主动出击、积极挑逗你的女性"},{"id":"moment-011","n":724,"cat":"moment","hot":1,"pair":null,"name":"被夸奖","hint":""},{"id":"moment-015","n":728,"cat":"moment","hot":1,"pair":null,"name":"被轻抚脸颊","hint":""},{"id":"moment-019","n":732,"cat":"moment","hot":1,"pair":null,"name":"帮忙整理衣领","hint":""},{"id":"moment-017","n":730,"cat":"moment","hot":1,"pair":null,"name":"揉乱头发","hint":""},{"id":"moment-009","n":722,"cat":"moment","hot":1,"pair":null,"name":"被叫名字","hint":""},{"id":"moment-029","n":742,"cat":"moment","hot":1,"pair":null,"name":"被抱起来","hint":""},{"id":"moment-027","n":740,"cat":"moment","hot":1,"pair":null,"name":"背后拥抱","hint":""},{"id":"moment-051","n":764,"cat":"moment","hot":1,"pair":null,"name":"手指交缠","hint":""},{"id":"moment-021","n":734,"cat":"moment","hot":1,"pair":null,"name":"摘下眼镜","hint":""},{"id":"moment-054","n":767,"cat":"moment","hot":1,"pair":null,"name":"突然说喜欢你","hint":""},{"id":"moment-016","n":729,"cat":"moment","hot":1,"pair":null,"name":"轻拍头顶","hint":""},{"id":"moment-052","n":765,"cat":"moment","hot":1,"pair":null,"name":"拉住衣袖","hint":""},{"id":"moment-032","n":745,"cat":"moment","hot":1,"pair":null,"name":"手背吻","hint":""},{"id":"moment-031","n":744,"cat":"moment","hot":1,"pair":null,"name":"额头吻","hint":""},{"id":"moment-026","n":739,"cat":"moment","hot":1,"pair":null,"name":"十指相扣牵手","hint":"手指交错扣紧，牵着彼此"},{"id":"moment-037","n":750,"cat":"moment","hot":1,"pair":null,"name":"本能地护住你","hint":""},{"id":"moment-010","n":723,"cat":"moment","hot":1,"pair":null,"name":"专属昵称","hint":""},{"id":"moment-053","n":766,"cat":"moment","hot":1,"pair":null,"name":"抬眼望人","hint":""},{"id":"moment-041","n":754,"cat":"moment","hot":1,"pair":null,"name":"伸手揽腰","hint":""},{"id":"moment-042","n":755,"cat":"moment","hot":1,"pair":null,"name":"枕在腿上","hint":""},{"id":"moment-003","n":716,"cat":"moment","hot":1,"pair":null,"name":"不经意说出方言","hint":""},{"id":"moment-034","n":747,"cat":"moment","hot":1,"pair":null,"name":"挽起袖子","hint":""},{"id":"moment-035","n":748,"cat":"moment","hot":1,"pair":null,"name":"湿漉漉的头发","hint":""},{"id":"moment-050","n":763,"cat":"moment","hot":1,"pair":null,"name":"对上眼又移开","hint":""},{"id":"moment-012","n":725,"cat":"moment","hot":1,"pair":null,"name":"穿透人心的目光","hint":""},{"id":"moment-043","n":756,"cat":"moment","hot":1,"pair":null,"name":"意味深长的笑","hint":""},{"id":"moment-047","n":760,"cat":"moment","hot":1,"pair":null,"name":"把头发别到耳后","hint":""},{"id":"moment-033","n":746,"cat":"moment","hot":1,"pair":null,"name":"突然的亲吻","hint":""},{"id":"moment-030","n":743,"cat":"moment","hot":1,"pair":null,"name":"壁咚","hint":"对方一手撑墙，贴近自己"},{"id":"moment-001","n":714,"cat":"moment","hot":1,"pair":null,"name":"被贴耳低语","hint":""},{"id":"moment-049","n":762,"cat":"moment","hot":1,"pair":null,"name":"张嘴喂食","hint":""},{"id":"moment-005","n":718,"cat":"moment","hot":1,"pair":null,"name":"低沉嗓音","hint":""},{"id":"moment-006","n":719,"cat":"moment","hot":1,"pair":null,"name":"烟嗓","hint":"低沉又带些沙哑的声音"},{"id":"moment-022","n":735,"cat":"moment","hot":1,"pair":null,"name":"靠近时的气味","hint":""},{"id":"moment-014","n":727,"cat":"moment","hot":1,"pair":null,"name":"被挑起下巴","hint":"被对方用手指抬起下巴"},{"id":"moment-028","n":741,"cat":"moment","hot":1,"pair":null,"name":"公主抱","hint":""},{"id":"moment-020","n":733,"cat":"moment","hot":2,"pair":null,"name":"解开纽扣","hint":""},{"id":"moment-055","n":768,"cat":"moment","hot":2,"pair":null,"name":"隔着衣服搂近","hint":""},{"id":"moment-024","n":737,"cat":"moment","hot":2,"pair":null,"name":"隐忍的表情","hint":""},{"id":"moment-045","n":758,"cat":"moment","hot":2,"pair":null,"name":"解开皮带","hint":""},{"id":"moment-013","n":726,"cat":"moment","hot":2,"pair":null,"name":"被握住手腕","hint":""},{"id":"moment-046","n":759,"cat":"moment","hot":2,"pair":null,"name":"拉住领带","hint":""},{"id":"moment-036","n":749,"cat":"moment","hot":2,"pair":null,"name":"微汗的肌肤","hint":""},{"id":"moment-038","n":751,"cat":"moment","hot":2,"pair":null,"name":"耳朵被舔","hint":""},{"id":"moment-018","n":731,"cat":"moment","hot":2,"pair":null,"name":"松开领带","hint":""},{"id":"moment-023","n":736,"cat":"moment","hot":2,"pair":null,"name":"忘我的表情","hint":""},{"id":"moment-007","n":720,"cat":"moment","hot":2,"pair":null,"name":"粗重喘息","hint":""},{"id":"moment-002","n":715,"cat":"moment","hot":2,"pair":null,"name":"被朝耳朵吹气","hint":""},{"id":"moment-048","n":761,"cat":"moment","hot":2,"pair":null,"name":"被一把扔上床","hint":""},{"id":"moment-025","n":738,"cat":"moment","hot":2,"pair":null,"name":"舔嘴唇","hint":""},{"id":"moment-044","n":757,"cat":"moment","hot":2,"pair":null,"name":"压抑的喘息","hint":""},{"id":"moment-004","n":717,"cat":"moment","hot":2,"pair":null,"name":"命令式语气","hint":""},{"id":"moment-008","n":721,"cat":"moment","hot":2,"pair":null,"name":"声音变尖","hint":""},{"id":"moment-040","n":753,"cat":"moment","hot":2,"pair":null,"name":"吻颈侧","hint":""},{"id":"moment-039","n":752,"cat":"moment","hot":3,"pair":null,"name":"乳头被舔","hint":""},{"id":"body-060","n":828,"cat":"body","hot":1,"pair":null,"name":"长睫毛","hint":""},{"id":"body-009","n":777,"cat":"body","hot":1,"pair":null,"name":"下颌线","hint":""},{"id":"body-058","n":826,"cat":"body","hot":1,"pair":null,"name":"痣","hint":""},{"id":"body-010","n":778,"cat":"body","hot":1,"pair":null,"name":"喉结","hint":""},{"id":"body-043","n":811,"cat":"body","hot":1,"pair":null,"name":"肌肉腿","hint":""},{"id":"body-056","n":824,"cat":"body","hot":1,"pair":null,"name":"胡茬","hint":""},{"id":"body-024","n":792,"cat":"body","hot":1,"pair":null,"name":"手背","hint":""},{"id":"body-027","n":795,"cat":"body","hot":1,"pair":null,"name":"凸起的青筋","hint":""},{"id":"body-034","n":802,"cat":"body","hot":1,"pair":null,"name":"腹肌","hint":""},{"id":"body-016","n":784,"cat":"body","hot":1,"pair":null,"name":"锁骨窝","hint":""},{"id":"body-070","n":838,"cat":"body","hot":1,"pair":null,"name":"飞机头","hint":""},{"id":"body-018","n":786,"cat":"body","hot":1,"pair":null,"name":"肩胛骨","hint":""},{"id":"body-059","n":827,"cat":"body","hot":1,"pair":null,"name":"小麦色肌肤","hint":""},{"id":"body-015","n":783,"cat":"body","hot":1,"pair":null,"name":"锁骨","hint":""},{"id":"body-071","n":839,"cat":"body","hot":1,"pair":null,"name":"丸子头","hint":""},{"id":"body-002","n":770,"cat":"body","hot":1,"pair":null,"name":"卧蚕","hint":"下眼睑的一道小小隆起"},{"id":"body-019","n":787,"cat":"body","hot":1,"pair":null,"name":"宽肩","hint":""},{"id":"body-067","n":835,"cat":"body","hot":1,"pair":null,"name":"短发","hint":""},{"id":"body-080","n":848,"cat":"body","hot":1,"pair":null,"name":"棕色肌肤","hint":""},{"id":"body-064","n":832,"cat":"body","hot":1,"pair":null,"name":"平头","hint":""},{"id":"body-014","n":782,"cat":"body","hot":1,"pair":null,"name":"后颈","hint":""},{"id":"body-069","n":837,"cat":"body","hot":1,"pair":null,"name":"卷发","hint":""},{"id":"body-017","n":785,"cat":"body","hot":1,"pair":null,"name":"背部","hint":""},{"id":"body-006","n":774,"cat":"body","hot":1,"pair":null,"name":"嘴唇","hint":""},{"id":"body-008","n":776,"cat":"body","hot":1,"pair":null,"name":"牙齿排列","hint":""},{"id":"body-072","n":840,"cat":"body","hot":1,"pair":null,"name":"狼尾发型","hint":"后颈发尾留长、层次分明的发型"},{"id":"body-021","n":789,"cat":"body","hot":1,"pair":null,"name":"精瘦肌肉型","hint":"身形偏瘦，肌肉紧实"},{"id":"body-065","n":833,"cat":"body","hot":1,"pair":null,"name":"超短发","hint":""},{"id":"body-001","n":769,"cat":"body","hot":1,"pair":null,"name":"眉眼","hint":""},{"id":"body-061","n":829,"cat":"body","hot":1,"pair":null,"name":"漂亮的头发","hint":""},{"id":"body-081","n":849,"cat":"body","hot":1,"pair":null,"name":"雀斑","hint":""},{"id":"body-003","n":771,"cat":"body","hot":1,"pair":null,"name":"酒窝","hint":""},{"id":"body-012","n":780,"cat":"body","hot":1,"pair":null,"name":"颈侧","hint":""},{"id":"body-049","n":817,"cat":"body","hot":1,"pair":null,"name":"微胖","hint":""},{"id":"body-005","n":773,"cat":"body","hot":1,"pair":null,"name":"笑纹","hint":""},{"id":"body-013","n":781,"cat":"body","hot":1,"pair":null,"name":"修长的脖子","hint":""},{"id":"body-025","n":793,"cat":"body","hot":1,"pair":null,"name":"大手","hint":""},{"id":"body-040","n":808,"cat":"body","hot":1,"pair":null,"name":"脚踝","hint":""},{"id":"body-068","n":836,"cat":"body","hot":1,"pair":null,"name":"中长发","hint":""},{"id":"body-057","n":825,"cat":"body","hot":1,"pair":null,"name":"泪痣","hint":"长在眼睛下方的痣"},{"id":"body-026","n":794,"cat":"body","hot":1,"pair":null,"name":"纤长手指","hint":""},{"id":"body-039","n":807,"cat":"body","hot":1,"pair":null,"name":"小腿","hint":""},{"id":"body-047","n":815,"cat":"body","hot":1,"pair":null,"name":"体型差","hint":""},{"id":"body-062","n":830,"cat":"body","hot":1,"pair":null,"name":"马尾","hint":""},{"id":"body-020","n":788,"cat":"body","hot":1,"pair":null,"name":"结实的手臂","hint":""},{"id":"body-066","n":834,"cat":"body","hot":1,"pair":null,"name":"长发男人","hint":""},{"id":"body-036","n":804,"cat":"body","hot":1,"pair":null,"name":"六块腹肌","hint":"腹部肌肉分出六块轮廓"},{"id":"body-011","n":779,"cat":"body","hot":1,"pair":null,"name":"耳垂","hint":""},{"id":"body-004","n":772,"cat":"body","hot":1,"pair":null,"name":"小虎牙","hint":""},{"id":"body-042","n":810,"cat":"body","hot":1,"pair":null,"name":"长腿","hint":""},{"id":"body-033","n":801,"cat":"body","hot":1,"pair":null,"name":"纤腰","hint":""},{"id":"body-046","n":814,"cat":"body","hot":1,"pair":null,"name":"骨相好","hint":""},{"id":"body-079","n":847,"cat":"body","hot":1,"pair":null,"name":"白皙肌肤","hint":""},{"id":"body-063","n":831,"cat":"body","hot":1,"pair":null,"name":"黑色长发","hint":""},{"id":"body-023","n":791,"cat":"body","hot":1,"pair":null,"name":"手腕","hint":""},{"id":"body-022","n":790,"cat":"body","hot":1,"pair":null,"name":"大块头肌肉男","hint":"体格庞大，肌肉厚实"},{"id":"body-048","n":816,"cat":"body","hot":1,"pair":null,"name":"身高差","hint":""},{"id":"body-074","n":842,"cat":"body","hot":2,"pair":null,"name":"大屁股","hint":""},{"id":"body-038","n":806,"cat":"body","hot":2,"pair":null,"name":"大腿","hint":""},{"id":"body-028","n":796,"cat":"body","hot":2,"pair":null,"name":"巨乳","hint":""},{"id":"body-041","n":809,"cat":"body","hot":2,"pair":null,"name":"脚趾","hint":""},{"id":"body-032","n":800,"cat":"body","hot":2,"pair":null,"name":"腰窝","hint":"后腰两侧的凹陷"},{"id":"body-050","n":818,"cat":"body","hot":2,"pair":null,"name":"丰腴身材","hint":""},{"id":"body-030","n":798,"cat":"body","hot":2,"pair":null,"name":"爆乳","hint":""},{"id":"body-051","n":819,"cat":"body","hot":2,"pair":null,"name":"紧实肉感","hint":"肉肉的，又饱满有弹性"},{"id":"body-082","n":850,"cat":"body","hot":2,"pair":"mm","name":"壮熊配壮熊","hint":"肌肉和脂肪都充实的男性之间"},{"id":"body-037","n":805,"cat":"body","hot":2,"pair":null,"name":"美臀","hint":""},{"id":"body-035","n":803,"cat":"body","hot":2,"pair":null,"name":"人鱼线","hint":"从髋骨斜向下腹的线条"},{"id":"body-055","n":823,"cat":"body","hot":2,"pair":null,"name":"胸肌","hint":""},{"id":"body-045","n":813,"cat":"body","hot":2,"pair":null,"name":"体毛浓密","hint":""},{"id":"body-073","n":841,"cat":"body","hot":2,"pair":null,"name":"男乳","hint":"男性厚实饱满的胸膛"},{"id":"body-029","n":797,"cat":"body","hot":2,"pair":null,"name":"小胸","hint":""},{"id":"body-031","n":799,"cat":"body","hot":2,"pair":null,"name":"美胸","hint":""},{"id":"body-007","n":775,"cat":"body","hot":2,"pair":null,"name":"舌头","hint":""},{"id":"body-078","n":846,"cat":"body","hot":3,"pair":null,"name":"饱满的阴阜","hint":"下腹长阴毛处隆起的部分"},{"id":"body-076","n":844,"cat":"body","hot":3,"pair":null,"name":"内陷乳头","hint":"乳头向内凹陷"},{"id":"body-052","n":820,"cat":"body","hot":3,"pair":null,"name":"巨根","hint":""},{"id":"body-044","n":812,"cat":"body","hot":3,"pair":null,"name":"无毛私处","hint":"没有阴毛，或把阴毛剃净"},{"id":"body-054","n":822,"cat":"body","hot":3,"pair":null,"name":"弯曲阴茎","hint":""},{"id":"body-053","n":821,"cat":"body","hot":3,"pair":null,"name":"上翘阴茎","hint":""},{"id":"body-075","n":843,"cat":"body","hot":3,"pair":null,"name":"乳晕","hint":""},{"id":"body-077","n":845,"cat":"body","hot":3,"pair":null,"name":"大睾丸","hint":""},{"id":"after-032","n":913,"cat":"after","hot":1,"pair":"ff","name":"女女留宿","hint":""},{"id":"after-015","n":896,"cat":"after","hot":1,"pair":null,"name":"被说刚才很棒","hint":""},{"id":"after-003","n":884,"cat":"after","hot":1,"pair":null,"name":"枕着手臂","hint":""},{"id":"after-029","n":910,"cat":"after","hot":1,"pair":null,"name":"被轻轻揉背","hint":""},{"id":"after-018","n":899,"cat":"after","hot":1,"pair":null,"name":"一起吃早餐","hint":""},{"id":"after-007","n":888,"cat":"after","hot":1,"pair":null,"name":"被摸摸头","hint":""},{"id":"after-026","n":907,"cat":"after","hot":1,"pair":"mm","name":"男人相伴入睡","hint":""},{"id":"after-004","n":885,"cat":"after","hot":1,"pair":null,"name":"一起泡澡","hint":""},{"id":"after-009","n":890,"cat":"after","hot":1,"pair":null,"name":"相拥而眠","hint":""},{"id":"after-021","n":902,"cat":"after","hot":1,"pair":null,"name":"黏着不肯放","hint":""},{"id":"after-002","n":883,"cat":"after","hot":1,"pair":null,"name":"睡前亲热","hint":""},{"id":"after-024","n":905,"cat":"after","hot":1,"pair":null,"name":"晚安吻","hint":""},{"id":"after-012","n":893,"cat":"after","hot":1,"pair":null,"name":"一起淋浴","hint":""},{"id":"after-020","n":901,"cat":"after","hot":1,"pair":null,"name":"被窝里聊天","hint":""},{"id":"after-001","n":882,"cat":"after","hot":1,"pair":null,"name":"事后安抚","hint":"结束后照顾身体，也安抚情绪"},{"id":"after-023","n":904,"cat":"after","hot":1,"pair":null,"name":"裹进毯子","hint":""},{"id":"after-010","n":891,"cat":"after","hot":1,"pair":null,"name":"被擦汗","hint":""},{"id":"after-025","n":906,"cat":"after","hot":1,"pair":"ff","name":"女人相伴入睡","hint":""},{"id":"after-006","n":887,"cat":"after","hot":1,"pair":null,"name":"事后枕边话","hint":"做完后躺在床上聊天"},{"id":"after-005","n":886,"cat":"after","hot":1,"pair":null,"name":"通话到入睡","hint":"聊着聊着就自然入睡的通话"},{"id":"after-027","n":908,"cat":"after","hot":1,"pair":null,"name":"互相夸赞","hint":""},{"id":"after-019","n":900,"cat":"after","hot":1,"pair":null,"name":"缠着腿入睡","hint":""},{"id":"after-008","n":889,"cat":"after","hot":1,"pair":null,"name":"余韵中的吻","hint":""},{"id":"after-030","n":911,"cat":"after","hot":1,"pair":null,"name":"泡杯热饮","hint":""},{"id":"after-017","n":898,"cat":"after","hot":1,"pair":null,"name":"帮彼此穿衣","hint":""},{"id":"after-022","n":903,"cat":"after","hot":1,"pair":null,"name":"亲了又亲","hint":""},{"id":"after-013","n":894,"cat":"after","hot":1,"pair":null,"name":"抱到天亮","hint":""},{"id":"after-028","n":909,"cat":"after","hot":1,"pair":null,"name":"互诉爱意","hint":""},{"id":"after-031","n":912,"cat":"after","hot":2,"pair":null,"name":"撒娇求再来一次","hint":""},{"id":"after-011","n":892,"cat":"after","hot":2,"pair":null,"name":"嘴对嘴喂水","hint":""},{"id":"after-014","n":895,"cat":"after","hot":2,"pair":null,"name":"互相洗身体","hint":""},{"id":"after-016","n":897,"cat":"after","hot":3,"pair":null,"name":"插着享受余韵","hint":"不拔出来，继续抱在一起"}]};
+
+"use strict";
+
+const STORAGE = "kinkjar_v2";
+let allItems = [];
+let pool = [];          // filtered + shuffled for quick
+let selected = {};      // id -> level (-1 | 0-110)
+let qIndex = 0;
+let mode = "quick";
+let attr = "both";
+let maxHot = 3;
+let randItem = null;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE);
+    if (raw) selected = JSON.parse(raw) || {};
+  } catch { selected = {}; }
+}
+function save() {
+  try { localStorage.setItem(STORAGE, JSON.stringify(selected)); } catch {}
+}
+
+function buildPool() {
+  allItems = JAR_DATA.items.map(it => ({
+    ...it,
+    catName: JAR_DATA.cats[it.cat] || it.cat
+  }));
+  pool = allItems.filter(it => {
+    if (it.hot > maxHot) return false;
+    if (attr === "f" && it.pair === "mm") return false;
+    if (attr === "m" && it.pair === "ff") return false;
+    return true;
+  });
+  // shuffle
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  qIndex = 0;
+  document.getElementById("itemCountHint").textContent =
+    `当前筛选约 ${pool.length} 项（全部 ${allItems.length}）`;
+}
+
+function updateCount() {
+  const n = Object.values(selected).filter(v => v !== -1).length;
+  document.getElementById("selCount").textContent = n;
+  document.getElementById("btnCnt").textContent = n;
+  document.getElementById("btnToFill").disabled = n === 0;
+}
+
+function setStage(i) {
+  ["stageSelect","stageFill","stageResult"].forEach((id, idx) => {
+    document.getElementById(id).classList.toggle("hidden", idx !== i);
+    document.getElementById("s" + (idx+1)).classList.toggle("on", idx === i);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ===== Start =====
+document.querySelectorAll("#attrFilter .btn").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("#attrFilter .btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    attr = b.dataset.v;
+    buildPool();
+  };
+});
+document.querySelectorAll("#hotFilter .btn").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("#hotFilter .btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    maxHot = Number(b.dataset.v);
+    buildPool();
+  };
+});
+
+document.getElementById("btnStart").onclick = () => {
+  load();
+  buildPool();
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  updateQuick();
+  renderList();
+  updateCount();
+  // try import share
+  importShare();
+};
+
+function importShare() {
+  const d = new URLSearchParams(location.search).get("d");
+  if (!d) return;
+  const map = {};
+  d.split(",").forEach(pair => {
+    const i = pair.indexOf(":");
+    if (i < 1) return;
+    const id = pair.slice(0, i);
+    const lv = Number(pair.slice(i + 1));
+    if (allItems.some(x => x.id === id) && Number.isFinite(lv) && lv >= 0 && lv <= 110)
+      map[id] = lv;
+  });
+  if (Object.keys(map).length) {
+    selected = map;
+    save();
+    updateCount();
+    updateQuick();
+    renderList();
+  }
+}
+
+// ===== Mode =====
+document.querySelectorAll(".tabs .btn").forEach(b => {
+  b.onclick = () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll(".tabs .btn").forEach(x => x.classList.toggle("active", x === b));
+    document.getElementById("quickMode").classList.toggle("hidden", mode !== "quick");
+    document.getElementById("listMode").classList.toggle("hidden", mode !== "list");
+    document.getElementById("randMode").classList.toggle("hidden", mode !== "rand");
+    if (mode === "rand") nextRand();
+  };
+});
+
+// ===== Quick =====
+function updateQuick() {
+  while (qIndex < pool.length && selected[pool[qIndex].id] !== undefined) qIndex++;
+  const elName = document.getElementById("qName");
+  const elHint = document.getElementById("qHint");
+  const elCat = document.getElementById("qCat");
+  document.getElementById("qTotal").textContent = pool.length;
+  document.getElementById("qIdx").textContent = Math.min(qIndex + 1, pool.length);
+  document.getElementById("qRemain").textContent = pool.length - Object.keys(selected).length;
+
+  if (qIndex >= pool.length) {
+    elName.textContent = "全部看完啦";
+    elHint.textContent = "可以去涂瓶子，或切到列表修改";
+    elCat.textContent = "完成";
+    return;
+  }
+  const it = pool[qIndex];
+  elName.textContent = it.name;
+  elHint.textContent = it.hint || "";
+  elCat.textContent = it.catName;
+}
+
+document.querySelectorAll("#quickMode [data-r]").forEach(b => {
+  b.onclick = () => rate(b.dataset.r);
+});
+
+function rate(v) {
+  if (qIndex >= pool.length) return;
+  const id = pool[qIndex].id;
+  if (v === "skip") {
+    // just advance, do not mark
+  } else {
+    selected[id] = Number(v);
+    save();
+  }
+  qIndex++;
+  updateQuick();
+  updateCount();
+  renderList();
+}
+
+// ===== Random =====
+function nextRand() {
+  const candidates = pool.filter(it => selected[it.id] === undefined);
+  if (!candidates.length) {
+    document.getElementById("rName").textContent = "没有更多了";
+    document.getElementById("rHint").textContent = "";
+    document.getElementById("rCat").textContent = "完成";
+    randItem = null;
+    return;
+  }
+  randItem = candidates[Math.floor(Math.random() * candidates.length)];
+  document.getElementById("rName").textContent = randItem.name;
+  document.getElementById("rHint").textContent = randItem.hint || "";
+  document.getElementById("rCat").textContent = randItem.catName;
+}
+document.getElementById("btnRandNext").onclick = nextRand;
+document.querySelectorAll("#randMode [data-r]").forEach(b => {
+  b.onclick = () => {
+    if (!randItem) return;
+    const v = b.dataset.r;
+    if (v !== "skip") {
+      selected[randItem.id] = Number(v);
+      save();
+      updateCount();
+      renderList();
+    }
+    nextRand();
+  };
+});
+
+// ===== List =====
+function renderList() {
+  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const box = document.getElementById("itemList");
+  box.replaceChildren();
+  const matches = pool.filter(it =>
+    !q || (it.name + " " + it.catName + " " + (it.hint||"")).toLowerCase().includes(q)
+  ).slice(0, 200); // limit DOM
+
+  matches.forEach(it => {
+    const isSel = selected[it.id] !== undefined;
+    const isHard = selected[it.id] === -1;
+    const row = document.createElement("div");
+    row.className = "item-row" + (isHard ? " hard-no" : isSel ? " sel" : "");
+    const left = document.createElement("div");
+    left.innerHTML = `<div class="item-name">${it.name}</div><div class="item-meta">${it.catName}${it.hint ? " · " + it.hint.slice(0,28) : ""}</div>`;
+    const btn = document.createElement("button");
+    btn.className = "btn sm";
+    btn.textContent = isHard ? "雷点" : isSel ? "已选" : "选择";
+    btn.onclick = () => {
+      if (selected[it.id] !== undefined) delete selected[it.id];
+      else selected[it.id] = 55;
+      save();
+      updateCount();
+      updateQuick();
+      renderList();
+    };
+    row.append(left, btn);
+    box.appendChild(row);
+  });
+  if (!matches.length) {
+    const p = document.createElement("p");
+    p.className = "muted small center";
+    p.textContent = "没有匹配项目";
+    box.appendChild(p);
+  }
+}
+document.getElementById("searchInput").addEventListener("input", renderList);
+
+document.getElementById("btnReset").onclick = () => {
+  if (!confirm("确定清空所有选择？")) return;
+  selected = {};
+  qIndex = 0;
+  save();
+  updateQuick();
+  renderList();
+  updateCount();
+};
+
+// ===== Fill =====
+document.getElementById("btnToFill").onclick = () => {
+  setStage(1);
+  renderBottles();
+};
+document.getElementById("btnBackSelect").onclick = () => setStage(0);
+
+function renderBottles() {
+  const grid = document.getElementById("bottleGrid");
+  grid.replaceChildren();
+  const entries = Object.entries(selected)
+    .filter(([, lv]) => lv !== -1)
+    .map(([id, lv]) => ({ item: allItems.find(x => x.id === id), level: Number(lv) }))
+    .filter(e => e.item)
+    .sort((a, b) => b.level - a.level);
+
+  entries.forEach(({ item, level }) => {
+    const wrap = document.createElement("div");
+    wrap.className = "bottle-wrap";
+    const cap = document.createElement("div");
+    cap.className = "bottle-cap";
+    const bottle = document.createElement("div");
+    bottle.className = "bottle";
+    bottle.tabIndex = 0;
+    bottle.setAttribute("role", "slider");
+    bottle.setAttribute("aria-valuemin", "0");
+    bottle.setAttribute("aria-valuemax", "110");
+    const liquid = document.createElement("div");
+    liquid.className = "liquid";
+    bottle.appendChild(liquid);
+    const label = document.createElement("div");
+    label.className = "bottle-label";
+    label.textContent = item.name;
+    const pct = document.createElement("div");
+    pct.className = "bottle-pct";
+    wrap.append(cap, bottle, label, pct);
+    grid.appendChild(wrap);
+
+    const apply = (val) => {
+      val = Math.max(0, Math.min(110, val));
+      selected[item.id] = val;
+      liquid.style.height = Math.min(val, 100) + "%";
+      liquid.classList.toggle("edging", val >= 90 && val <= 96);
+      liquid.classList.toggle("overflow", val >= 100);
+      pct.textContent = Math.round(val) + "%";
+      bottle.setAttribute("aria-valuenow", Math.round(val));
+      save();
+    };
+    apply(level);
+
+    let drag = false;
+    bottle.addEventListener("pointerdown", e => {
+      drag = true;
+      bottle.setPointerCapture(e.pointerId);
+      const rect = bottle.getBoundingClientRect();
+      apply(100 - ((e.clientY - rect.top) / rect.height) * 100);
+    });
+    bottle.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const rect = bottle.getBoundingClientRect();
+      apply(100 - ((e.clientY - rect.top) / rect.height) * 100);
+    });
+    bottle.addEventListener("pointerup", () => drag = false);
+    bottle.addEventListener("pointercancel", () => drag = false);
+    bottle.addEventListener("keydown", e => {
+      let v = selected[item.id] || 0;
+      if (e.key === "ArrowUp" || e.key === "ArrowRight") v += 2;
+      else if (e.key === "ArrowDown" || e.key === "ArrowLeft") v -= 2;
+      else return;
+      e.preventDefault();
+      apply(v);
+    });
+  });
+}
+
+// ===== Result =====
+document.getElementById("btnToResult").onclick = () => {
+  setStage(2);
+  generate();
+};
+document.getElementById("btnBackFill").onclick = () => {
+  setStage(1);
+  renderBottles();
+};
+
+function getEntries() {
+  return Object.entries(selected)
+    .filter(([, lv]) => lv !== -1)
+    .map(([id, lv]) => ({ item: allItems.find(x => x.id === id), level: Number(lv) }))
+    .filter(e => e.item && Number.isFinite(e.level))
+    .sort((a, b) => b.level - a.level);
+}
+
+function generate() {
+  const entries = getEntries();
+  const top = entries[0];
+  const hasEdge = entries.some(e => e.level >= 90 && e.level <= 96);
+  const hasOver = entries.some(e => e.level >= 100);
+  const count = entries.length;
+  let title = "温和探索者";
+
+  if (top && hasOver && top.level >= 105) title = "欲望溢出者";
+  else if (hasEdge) title = "寸止匠人";
+  else if (top && top.level >= 95) title = top.item.name + "重度偏好";
+  else if (count >= 25) title = "博爱收藏家";
+  else if (count >= 12) title = "多元尝试者";
+  else if (top && top.level >= 80) title = top.item.name + "爱好者";
+  else if (count === 0) title = "尚未选择";
+
+  document.getElementById("titleText").textContent = title;
+  const list = document.getElementById("topList");
+  list.replaceChildren();
+  entries.slice(0, 5).forEach((e, i) => {
+    const row = document.createElement("div");
+    row.className = "top-row";
+    row.innerHTML = `<span>${i+1}. ${e.item.name}</span><span class="pink">${Math.round(e.level)}%</span>`;
+    list.appendChild(row);
+  });
+  if (!entries.length) {
+    list.innerHTML = '<div class="muted">暂无数据</div>';
+  }
+  drawCanvas(title, entries);
+}
+
+function roundedRect(ctx, x, y, w, h, r) {
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+
+function drawCanvas(title, entries) {
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  // bg
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#1a0a2e");
+  g.addColorStop(1, "#0f0618");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = "#f472b6";
+  ctx.font = "bold 28px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(title, W/2, 48, W-40);
+
+  ctx.fillStyle = "#a89bb8";
+  ctx.font = "13px sans-serif";
+  ctx.fillText("性癖瓶 · 仅供自用 · 18+", W/2, 74);
+
+  const show = entries.slice(0, 9);
+  const bw = 68, bh = 115, startY = 100;
+  show.forEach((e, i) => {
+    const col = i % 3, row = Math.floor(i / 3);
+    const x = 42 + col * 112;
+    const y = startY + row * 190;
+
+    // cap
+    ctx.fillStyle = "#0ea5e9";
+    ctx.fillRect(x + 12, y, 44, 9);
+
+    // bottle outline
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.5;
+    roundedRect(ctx, x, y+11, bw, bh, 11);
+    ctx.stroke();
+
+    const lv = Math.max(0, Math.min(e.level, 100));
+    const lh = bh * lv / 100;
+    ctx.save();
+    roundedRect(ctx, x+2, y+13, bw-4, bh-4, 9);
+    ctx.clip();
+    ctx.fillStyle = e.level >= 100 ? "#be185d" : (e.level >= 90 && e.level <= 96 ? "#7c3aed" : "#ec4899");
+    ctx.fillRect(x+2, y+11 + bh - lh, bw-4, lh + 4);
+    ctx.restore();
+
+    ctx.fillStyle = "#e9e0f0";
+    ctx.font = "12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(e.item.name, x + bw/2, y + bh + 30, 100);
+    ctx.fillStyle = "#f472b6";
+    ctx.fillText(Math.round(e.level) + "%", x + bw/2, y + bh + 48);
+  });
+
+  if (!show.length) {
+    ctx.fillStyle = "#a89bb8";
+    ctx.font = "16px sans-serif";
+    ctx.fillText("还没有可展示的选择", W/2, 200);
+  }
+}
+
+document.getElementById("btnDownload").onclick = () => {
+  const a = document.createElement("a");
+  a.download = "性癖瓶-" + Date.now() + ".png";
+  a.href = document.getElementById("canvas").toDataURL("image/png");
+  a.click();
+};
+
+document.getElementById("btnShare").onclick = async () => {
+  const data = Object.entries(selected)
+    .filter(([, lv]) => lv !== -1)
+    .map(([id, lv]) => id + ":" + Math.round(lv))
+    .join(",");
+  const url = new URL(location.href);
+  url.search = "";
+  url.searchParams.set("d", data);
+  const share = url.toString();
+  try {
+    await navigator.clipboard.writeText(share);
+    alert("分享链接已复制。链接包含你的选择，请谨慎分享。");
+  } catch {
+    prompt("复制这个链接：", share);
+  }
+};
+
+// init
+buildPool();
+</script>
+</body>
+</html>
